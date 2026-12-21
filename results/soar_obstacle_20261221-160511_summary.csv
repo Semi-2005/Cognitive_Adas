@@ -1,0 +1,2 @@
+scenario,target_speed,seed,crashed,duration_s,mean_speed,min_ttc,mean_headway,lane_changes,reaction_time,cycles_per_decision,wall_ms_per_decision,rules
+obstacle,25.0,0,False,40.0,21.29,2.04,2.75,1,0.2,1.0,0.76,"{""K7"": 154, ""K2"": 1, ""K4b"": 8, ""K6"": 28, ""K8"": 9}"

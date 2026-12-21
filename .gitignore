@@ -1,0 +1,9 @@
+# Python sanal ortamı ve önbellek
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Koşu çıktıları (örnek CSV'ler hariç)
+results/*.jsonl
+results/soar_*_summary.csv
