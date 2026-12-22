@@ -1,0 +1,16 @@
+.venv/
+.idea/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+
+# ACT-R is downloaded and built by tools/setup_actr.py
+third_party/
+
+# Raw trial data is large and reproducible from the seeds
+results/symbolic_*.csv
+results/actr_detail_*.csv
+results/actr_rules_*.json
+results/run_meta_*.json
+results/sensitivity/
