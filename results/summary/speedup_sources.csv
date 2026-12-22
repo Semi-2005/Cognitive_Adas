@@ -1,0 +1,10 @@
+block,saved,trials,decision_ms,share
+1,nothing,100,1871.4200,0.9901
+1,recall failed,1,4337.0000,0.0099
+10,first retrieval,18,621.7222,0.1935
+10,nothing,64,1363.8281,0.6882
+10,recall failed,1,3795.0000,0.0108
+10,second retrieval,10,739.2000,0.1075
+11,nothing,83,2040.3735,0.8058
+11,recall failed,3,3795.0000,0.0291
+11,second retrieval,17,1348.4118,0.1650

@@ -1,0 +1,7 @@
+measure,architecture,condition,mean_sd
+cost,actr,off,167.3078
+cost,actr,on,158.1488
+decision_ms,actr,off,98.8632
+decision_ms,actr,on,90.2075
+"decision_ms, conflict trials",actr,off,549.2401
+"decision_ms, conflict trials",actr,on,501.1529

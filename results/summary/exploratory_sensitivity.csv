@@ -1,0 +1,9 @@
+variant,relative,accuracy_block10,share_0_retrievals,share_1_retrievals,share_2_retrievals,accuracy_all
+main,72.6164,1.0000,0.0000,0.3118,0.6882,1.0000
+initial utility 5 (:iu 5),72.6164,1.0000,0.0000,0.3118,0.6882,1.0000
+less selection noise (:egs 0.25),79.0056,1.0000,0.0000,0.1505,0.8495,0.9998
+little selection noise (:egs 0.1),77.4067,1.0000,0.0000,0.0860,0.9140,0.9998
+slower utility learning (:alpha 0.1),80.6869,0.9975,0.0000,0.0000,1.0000,0.9995
+faster utility learning (:alpha 0.4),64.3851,1.0000,0.0108,0.7957,0.1935,1.0000
+weaker prior knowledge (5 uses),58.4985,1.0000,0.0000,0.1613,0.8387,0.9975
+stronger prior knowledge (20 uses),88.0677,1.0000,0.0000,0.2796,0.7204,1.0000
