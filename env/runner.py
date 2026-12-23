@@ -18,7 +18,7 @@ import argparse
 import json
 import os
 import platform
-from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, as_completed
 from importlib.metadata import version
 from itertools import product
 from pathlib import Path
@@ -201,11 +201,10 @@ def run_all(arch: str, conditions, scenarios, seeds, jobs: int) -> None:
     """Run everything in parallel and write one set of files per architecture."""
     keys = list(product([arch], conditions, scenarios, seeds))
     with ProcessPoolExecutor(max_workers=jobs) as pool:
-        futures = [pool.submit(run_one, *key) for key in keys]
-        results = []
-        for key, future in zip(keys, futures, strict=True):
-            results.append(future.result())
-            print("done:", *key, flush=True)
+        futures = {pool.submit(run_one, *key): key for key in keys}
+        for count, future in enumerate(as_completed(futures), start=1):
+            print(f"{count}/{len(keys)} done:", *futures[future], flush=True)
+        results = [future.result() for future in futures]
     DATA.mkdir(parents=True, exist_ok=True)
     decisions = pd.DataFrame([row for r in results for row in r["decisions"]])
     # mtime=0 keeps the file identical when the results are identical

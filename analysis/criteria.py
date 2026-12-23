@@ -257,13 +257,15 @@ def verdicts(decisions: pd.DataFrame) -> pd.DataFrame:
         if ("actr", scenario) in medians and ("soar", scenario) in medians:
             met = medians["actr", scenario] > medians["soar", scenario]
             rows.append(("K3", "actr vs soar", "on", scenario, "ACT-R later than Soar", met))
+        else:
+            rows.append(("K3", "actr vs soar", "on", scenario, "needs both models", None))
     for r in variability(decisions).itertuples():
         met = r.mean_sd == 0 if r.architecture == "soar" else r.mean_sd > 0
         evidence = f"mean SD {r.mean_sd:.1f}"
         rows.append(("K4", r.architecture, r.condition, r.scenario, evidence, met))
     columns = ["criterion", "architecture", "condition", "scenario", "evidence", "met"]
     table = pd.DataFrame(rows, columns=columns)
-    table["outcome"] = table.pop("met").map({True: "met", False: "NOT met"}).fillna("needs Soar")
+    table["outcome"] = table.pop("met").map({True: "met", False: "NOT met"}).fillna("open")
     return table
 
 

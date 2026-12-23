@@ -18,6 +18,7 @@ import warnings
 import gymnasium as gym
 import highway_env  # noqa: F401  (ortamları gym'e kaydeder)
 import numpy as np
+from highway_env.vehicle.behavior import IDMVehicle
 from highway_env.vehicle.objects import Obstacle
 
 POLICY_FREQ = 5  # Hz: ajan saniyede 5 karar verir (her karar 0.2 s)
@@ -76,6 +77,12 @@ JUNCTIONS = ("intersection", "roundabout")
 TRAFFIC = {"light": 10, "normal": 30, "dense": 50}
 
 
+# Kavşak ortamı bu sınıf ayarlarını bütün program için değiştiriyor. Geri alınmazsa, aynı
+# işlemde sonra koşan otoyol ve dönel kavşak bölümlerinde trafik farklı davranır.
+_TRAFFIC_DEFAULTS = {name: getattr(IDMVehicle, name)
+                     for name in ("DISTANCE_WANTED", "COMFORT_ACC_MAX", "COMFORT_ACC_MIN")}
+
+
 def make_env(scenario: str = "highway", render: bool = False, traffic: str | None = None,
              duration: float | None = None, render_mode: str = "human"):
     cfg = dict(JUNCTION_CONFIG if scenario in JUNCTIONS else BASE_CONFIG)
@@ -84,6 +91,8 @@ def make_env(scenario: str = "highway", render: bool = False, traffic: str | Non
         cfg["duration"] = duration
     if traffic:
         cfg["vehicles_count"] = TRAFFIC[traffic]
+    for name, value in _TRAFFIC_DEFAULTS.items():
+        setattr(IDMVehicle, name, value)
     with warnings.catch_warnings():
         warnings.filterwarnings("ignore", message=".*is out of date.*")
         env = gym.make(ENV_IDS[scenario], render_mode=render_mode if render else None, config=cfg)

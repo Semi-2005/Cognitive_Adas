@@ -1,5 +1,8 @@
 """Tests of the shared perception, the controls and the episode loop."""
 
+import subprocess
+import sys
+
 import pytest
 
 from agents.reference_agent import ReferenceAgent
@@ -33,6 +36,20 @@ def test_the_reference_driver_does_not_crash(scenario):
 def test_episodes_are_reproducible():
     first, second = (run_episode(ReferenceAgent(), "roundabout", 5) for _ in range(2))
     assert first == second
+
+
+def test_an_intersection_does_not_change_later_traffic():
+    """highway-env's intersection changes class settings of all other cars."""
+    run_episode(ReferenceAgent(), "intersection", 0)
+    rows, episode = run_episode(ReferenceAgent(), "highway", 13)
+    code = (
+        "from agents.reference_agent import ReferenceAgent; from env.runner import run_episode;"
+        "rows, episode = run_episode(ReferenceAgent(), 'highway', 13);"
+        "print(len(rows), episode['duration_s'], round(episode['mean_speed_ms'], 6))"
+    )
+    fresh = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True)
+    here = f"{len(rows)} {episode['duration_s']} {round(episode['mean_speed_ms'], 6)}"
+    assert fresh.stdout.strip().splitlines()[-1] == here
 
 
 def test_thinking_delays_the_answer():
