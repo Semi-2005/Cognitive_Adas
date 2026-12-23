@@ -1,0 +1,7 @@
+architecture,condition,scenario,mean_sd
+actr,off,highway,559.9848
+actr,off,intersection,328.0052
+actr,off,roundabout,540.0575
+actr,on,highway,243.5077
+actr,on,intersection,311.0400
+actr,on,roundabout,306.1422

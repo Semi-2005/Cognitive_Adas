@@ -1,0 +1,242 @@
+architecture,scenario,run_seed,situation,encounters,first_automatic
+actr,highway,0,"lane: ahead long, fast",141,14.0000
+actr,highway,0,"lane: ahead long, medium",157,17.0000
+actr,highway,0,"lane: ahead medium, fast, side long",61,24.0000
+actr,highway,0,"lane: ahead medium, fast, side medium",224,23.0000
+actr,highway,0,"lane: ahead medium, fast, side short",236,34.0000
+actr,highway,0,"lane: ahead medium, medium",287,15.0000
+actr,highway,0,"lane: ahead short, fast, side long",13,inf
+actr,highway,0,"lane: ahead short, fast, side medium",23,inf
+actr,highway,0,"lane: ahead short, medium, side long",15,inf
+actr,highway,0,"lane: ahead short, medium, side medium",16,inf
+actr,highway,1,"lane: ahead long, fast",167,10.0000
+actr,highway,1,"lane: ahead long, medium",120,20.0000
+actr,highway,1,"lane: ahead medium, fast, side long",31,25.0000
+actr,highway,1,"lane: ahead medium, fast, side medium",146,30.0000
+actr,highway,1,"lane: ahead medium, fast, side short",260,28.0000
+actr,highway,1,"lane: ahead medium, medium",250,14.0000
+actr,highway,1,"lane: ahead short, fast, side long",27,25.0000
+actr,highway,1,"lane: ahead short, fast, side medium",31,28.0000
+actr,highway,1,"lane: ahead short, medium, side long",23,inf
+actr,highway,1,"lane: ahead short, medium, side medium",13,inf
+actr,highway,2,"lane: ahead long, fast",151,12.0000
+actr,highway,2,"lane: ahead long, medium",163,14.0000
+actr,highway,2,"lane: ahead medium, fast, side long",41,30.0000
+actr,highway,2,"lane: ahead medium, fast, side medium",148,37.0000
+actr,highway,2,"lane: ahead medium, fast, side short",300,40.0000
+actr,highway,2,"lane: ahead medium, medium",261,9.0000
+actr,highway,2,"lane: ahead short, fast, side long",20,inf
+actr,highway,2,"lane: ahead short, fast, side medium",15,inf
+actr,highway,2,"lane: ahead short, medium, side short",10,inf
+actr,highway,3,"lane: ahead long, fast",161,13.0000
+actr,highway,3,"lane: ahead long, medium",144,14.0000
+actr,highway,3,"lane: ahead medium, fast, side long",51,23.0000
+actr,highway,3,"lane: ahead medium, fast, side medium",128,32.0000
+actr,highway,3,"lane: ahead medium, fast, side short",268,29.0000
+actr,highway,3,"lane: ahead medium, medium",254,12.0000
+actr,highway,3,"lane: ahead short, fast, side long",22,inf
+actr,highway,3,"lane: ahead short, fast, side medium",37,22.0000
+actr,highway,3,"lane: ahead short, fast, side short",13,inf
+actr,highway,3,"lane: ahead short, medium, side long",13,inf
+actr,highway,3,"lane: ahead short, medium, side medium",17,inf
+actr,highway,3,"lane: ahead short, medium, side short",10,inf
+actr,highway,4,"lane: ahead long, fast",126,10.0000
+actr,highway,4,"lane: ahead long, medium",122,13.0000
+actr,highway,4,"lane: ahead medium, fast, side long",26,inf
+actr,highway,4,"lane: ahead medium, fast, side medium",144,22.0000
+actr,highway,4,"lane: ahead medium, fast, side short",286,33.0000
+actr,highway,4,"lane: ahead medium, medium",304,15.0000
+actr,highway,4,"lane: ahead short, fast, side long",17,inf
+actr,highway,4,"lane: ahead short, fast, side medium",27,25.0000
+actr,highway,4,"lane: ahead short, fast, side short",23,23.0000
+actr,highway,4,"lane: ahead short, medium, side long",21,21.0000
+actr,highway,4,"lane: ahead short, medium, side medium",17,inf
+actr,highway,4,"lane: ahead short, medium, side short",10,inf
+actr,highway,5,"lane: ahead long, fast",117,11.0000
+actr,highway,5,"lane: ahead long, medium",114,13.0000
+actr,highway,5,"lane: ahead medium, fast, side long",44,24.0000
+actr,highway,5,"lane: ahead medium, fast, side medium",174,29.0000
+actr,highway,5,"lane: ahead medium, fast, side short",246,28.0000
+actr,highway,5,"lane: ahead medium, medium",312,20.0000
+actr,highway,5,"lane: ahead short, fast, side long",32,31.0000
+actr,highway,5,"lane: ahead short, fast, side medium",37,25.0000
+actr,highway,5,"lane: ahead short, medium, side long",18,inf
+actr,highway,5,"lane: ahead short, medium, side medium",11,inf
+actr,highway,5,"lane: ahead short, medium, side none",11,9.0000
+actr,highway,6,"lane: ahead long, fast",136,21.0000
+actr,highway,6,"lane: ahead long, medium",111,10.0000
+actr,highway,6,"lane: ahead medium, fast, side long",52,17.0000
+actr,highway,6,"lane: ahead medium, fast, side medium",184,27.0000
+actr,highway,6,"lane: ahead medium, fast, side short",199,25.0000
+actr,highway,6,"lane: ahead medium, medium",296,11.0000
+actr,highway,6,"lane: ahead short, fast, side long",46,24.0000
+actr,highway,6,"lane: ahead short, fast, side medium",44,31.0000
+actr,highway,6,"lane: ahead short, fast, side short",10,inf
+actr,highway,6,"lane: ahead short, medium, side long",19,inf
+actr,highway,6,"lane: ahead short, medium, side medium",23,inf
+actr,highway,6,"lane: ahead short, medium, side none",11,inf
+actr,highway,7,"lane: ahead long, fast",167,12.0000
+actr,highway,7,"lane: ahead long, medium",148,12.0000
+actr,highway,7,"lane: ahead medium, fast, side long",43,21.0000
+actr,highway,7,"lane: ahead medium, fast, side medium",132,28.0000
+actr,highway,7,"lane: ahead medium, fast, side short",305,43.0000
+actr,highway,7,"lane: ahead medium, medium",251,17.0000
+actr,highway,7,"lane: ahead short, fast, side long",31,26.0000
+actr,highway,7,"lane: ahead short, fast, side medium",25,21.0000
+actr,highway,7,"lane: ahead short, medium, side long",18,inf
+actr,highway,7,"lane: ahead short, medium, side medium",14,inf
+actr,highway,8,"lane: ahead long, fast",166,12.0000
+actr,highway,8,"lane: ahead long, medium",142,17.0000
+actr,highway,8,"lane: ahead medium, fast, side long",51,22.0000
+actr,highway,8,"lane: ahead medium, fast, side medium",138,29.0000
+actr,highway,8,"lane: ahead medium, fast, side short",261,39.0000
+actr,highway,8,"lane: ahead medium, medium",232,16.0000
+actr,highway,8,"lane: ahead short, fast, side long",32,23.0000
+actr,highway,8,"lane: ahead short, fast, side medium",28,inf
+actr,highway,8,"lane: ahead short, medium, side long",18,inf
+actr,highway,9,"lane: ahead long, fast",125,16.0000
+actr,highway,9,"lane: ahead long, medium",117,15.0000
+actr,highway,9,"lane: ahead medium, fast, side long",33,19.0000
+actr,highway,9,"lane: ahead medium, fast, side medium",168,23.0000
+actr,highway,9,"lane: ahead medium, fast, side short",226,29.0000
+actr,highway,9,"lane: ahead medium, medium",294,21.0000
+actr,highway,9,"lane: ahead short, fast, side long",38,17.0000
+actr,highway,9,"lane: ahead short, fast, side medium",40,22.0000
+actr,highway,9,"lane: ahead short, fast, side short",12,inf
+actr,highway,9,"lane: ahead short, medium, side long",23,inf
+actr,highway,9,"lane: ahead short, medium, side medium",20,inf
+actr,highway,9,"lane: ahead short, medium, side none",10,inf
+actr,intersection,0,"crossing: side none, ahead long, medium",19,15.0000
+actr,intersection,0,"crossing: side none, ahead long, slow",11,inf
+actr,intersection,0,"crossing: side none, ahead medium, medium",23,15.0000
+actr,intersection,0,"crossing: side short, medium",45,18.0000
+actr,intersection,0,"crossing: side short, slow",95,2.0000
+actr,intersection,1,"crossing: side none, ahead long, slow",12,inf
+actr,intersection,1,"crossing: side none, ahead medium, medium",29,13.0000
+actr,intersection,1,"crossing: side none, ahead short, medium",10,inf
+actr,intersection,1,"crossing: side short, medium",49,15.0000
+actr,intersection,1,"crossing: side short, slow",78,15.0000
+actr,intersection,2,"crossing: side medium, slow",14,10.0000
+actr,intersection,2,"crossing: side none, ahead long, medium",19,15.0000
+actr,intersection,2,"crossing: side none, ahead medium, medium",24,14.0000
+actr,intersection,2,"crossing: side none, ahead short, medium",10,9.0000
+actr,intersection,2,"crossing: side short, medium",40,13.0000
+actr,intersection,2,"crossing: side short, slow",83,12.0000
+actr,intersection,3,"crossing: side none, ahead long, medium",14,inf
+actr,intersection,3,"crossing: side none, ahead long, slow",11,inf
+actr,intersection,3,"crossing: side none, ahead medium, medium",33,10.0000
+actr,intersection,3,"crossing: side none, ahead medium, slow",10,9.0000
+actr,intersection,3,"crossing: side none, ahead short, medium",10,inf
+actr,intersection,3,"crossing: side short, medium",50,12.0000
+actr,intersection,3,"crossing: side short, slow",89,13.0000
+actr,intersection,4,"crossing: side medium, slow",16,14.0000
+actr,intersection,4,"crossing: side none, ahead long, medium",16,14.0000
+actr,intersection,4,"crossing: side none, ahead long, slow",11,inf
+actr,intersection,4,"crossing: side none, ahead medium, medium",29,21.0000
+actr,intersection,4,"crossing: side short, medium",45,10.0000
+actr,intersection,4,"crossing: side short, slow",102,20.0000
+actr,intersection,5,"crossing: side none, ahead long, medium",13,13.0000
+actr,intersection,5,"crossing: side none, ahead long, slow",20,10.0000
+actr,intersection,5,"crossing: side none, ahead medium, medium",35,17.0000
+actr,intersection,5,"crossing: side none, ahead short, medium",18,11.0000
+actr,intersection,5,"crossing: side short, medium",50,15.0000
+actr,intersection,5,"crossing: side short, slow",85,17.0000
+actr,intersection,6,"crossing: side none, ahead long, medium",12,inf
+actr,intersection,6,"crossing: side none, ahead medium, medium",20,14.0000
+actr,intersection,6,"crossing: side short, medium",40,17.0000
+actr,intersection,6,"crossing: side short, slow",75,15.0000
+actr,intersection,7,"crossing: side none, ahead long, medium",13,12.0000
+actr,intersection,7,"crossing: side none, ahead long, slow",15,13.0000
+actr,intersection,7,"crossing: side none, ahead medium, medium",27,11.0000
+actr,intersection,7,"crossing: side short, medium",49,22.0000
+actr,intersection,7,"crossing: side short, slow",107,13.0000
+actr,intersection,8,"crossing: side none, ahead long, medium",10,inf
+actr,intersection,8,"crossing: side none, ahead long, slow",15,10.0000
+actr,intersection,8,"crossing: side none, ahead medium, medium",26,11.0000
+actr,intersection,8,"crossing: side none, ahead short, medium",10,inf
+actr,intersection,8,"crossing: side short, medium",49,17.0000
+actr,intersection,8,"crossing: side short, slow",63,16.0000
+actr,intersection,9,"crossing: side medium, slow",10,8.0000
+actr,intersection,9,"crossing: side none, ahead long, slow",13,12.0000
+actr,intersection,9,"crossing: side none, ahead medium, medium",25,14.0000
+actr,intersection,9,"crossing: side none, ahead short, medium",17,12.0000
+actr,intersection,9,"crossing: side short, medium",41,8.0000
+actr,intersection,9,"crossing: side short, slow",81,17.0000
+actr,roundabout,0,"crossing: side none, ahead long, medium",43,10.0000
+actr,roundabout,0,"crossing: side none, ahead long, slow",17,10.0000
+actr,roundabout,0,"crossing: side none, ahead medium, medium",26,14.0000
+actr,roundabout,0,"crossing: side none, ahead medium, slow",26,11.0000
+actr,roundabout,0,"crossing: side none, ahead short, medium",12,inf
+actr,roundabout,0,"crossing: side none, ahead short, slow",15,10.0000
+actr,roundabout,0,"crossing: side short, medium",66,16.0000
+actr,roundabout,0,"crossing: side short, slow",47,9.0000
+actr,roundabout,1,"crossing: side none, ahead long, medium",43,13.0000
+actr,roundabout,1,"crossing: side none, ahead long, slow",20,12.0000
+actr,roundabout,1,"crossing: side none, ahead medium, medium",26,8.0000
+actr,roundabout,1,"crossing: side none, ahead medium, slow",17,10.0000
+actr,roundabout,1,"crossing: side none, ahead short, medium",10,inf
+actr,roundabout,1,"crossing: side none, ahead short, slow",11,inf
+actr,roundabout,1,"crossing: side short, medium",59,16.0000
+actr,roundabout,1,"crossing: side short, slow",48,12.0000
+actr,roundabout,2,"crossing: side none, ahead long, medium",36,17.0000
+actr,roundabout,2,"crossing: side none, ahead long, slow",17,10.0000
+actr,roundabout,2,"crossing: side none, ahead medium, medium",23,17.0000
+actr,roundabout,2,"crossing: side none, ahead medium, slow",12,12.0000
+actr,roundabout,2,"crossing: side none, ahead short, medium",21,14.0000
+actr,roundabout,2,"crossing: side none, ahead short, slow",16,10.0000
+actr,roundabout,2,"crossing: side short, medium",57,20.0000
+actr,roundabout,2,"crossing: side short, slow",38,14.0000
+actr,roundabout,3,"crossing: side none, ahead long, medium",42,12.0000
+actr,roundabout,3,"crossing: side none, ahead long, slow",20,12.0000
+actr,roundabout,3,"crossing: side none, ahead medium, medium",18,14.0000
+actr,roundabout,3,"crossing: side none, ahead medium, slow",12,12.0000
+actr,roundabout,3,"crossing: side none, ahead short, slow",19,11.0000
+actr,roundabout,3,"crossing: side short, medium",64,3.0000
+actr,roundabout,3,"crossing: side short, slow",44,15.0000
+actr,roundabout,4,"crossing: side none, ahead long, medium",42,14.0000
+actr,roundabout,4,"crossing: side none, ahead long, slow",19,15.0000
+actr,roundabout,4,"crossing: side none, ahead medium, medium",23,11.0000
+actr,roundabout,4,"crossing: side none, ahead medium, slow",20,9.0000
+actr,roundabout,4,"crossing: side none, ahead short, medium",12,12.0000
+actr,roundabout,4,"crossing: side none, ahead short, slow",12,12.0000
+actr,roundabout,4,"crossing: side short, medium",59,18.0000
+actr,roundabout,4,"crossing: side short, slow",49,19.0000
+actr,roundabout,5,"crossing: side none, ahead long, medium",38,14.0000
+actr,roundabout,5,"crossing: side none, ahead long, slow",22,13.0000
+actr,roundabout,5,"crossing: side none, ahead medium, medium",16,14.0000
+actr,roundabout,5,"crossing: side none, ahead medium, slow",14,inf
+actr,roundabout,5,"crossing: side none, ahead short, medium",10,5.0000
+actr,roundabout,5,"crossing: side none, ahead short, slow",17,11.0000
+actr,roundabout,5,"crossing: side short, medium",60,15.0000
+actr,roundabout,5,"crossing: side short, slow",49,13.0000
+actr,roundabout,6,"crossing: side none, ahead long, medium",39,9.0000
+actr,roundabout,6,"crossing: side none, ahead long, slow",19,17.0000
+actr,roundabout,6,"crossing: side none, ahead medium, medium",31,15.0000
+actr,roundabout,6,"crossing: side none, ahead medium, slow",13,inf
+actr,roundabout,6,"crossing: side none, ahead short, medium",18,10.0000
+actr,roundabout,6,"crossing: side none, ahead short, slow",10,inf
+actr,roundabout,6,"crossing: side short, medium",60,14.0000
+actr,roundabout,6,"crossing: side short, slow",39,14.0000
+actr,roundabout,7,"crossing: side none, ahead long, medium",37,12.0000
+actr,roundabout,7,"crossing: side none, ahead long, slow",20,12.0000
+actr,roundabout,7,"crossing: side none, ahead medium, medium",22,16.0000
+actr,roundabout,7,"crossing: side none, ahead medium, slow",13,12.0000
+actr,roundabout,7,"crossing: side none, ahead short, medium",10,inf
+actr,roundabout,7,"crossing: side none, ahead short, slow",18,11.0000
+actr,roundabout,7,"crossing: side short, medium",60,14.0000
+actr,roundabout,7,"crossing: side short, slow",45,16.0000
+actr,roundabout,8,"crossing: side none, ahead long, medium",42,13.0000
+actr,roundabout,8,"crossing: side none, ahead long, slow",23,20.0000
+actr,roundabout,8,"crossing: side none, ahead medium, medium",26,14.0000
+actr,roundabout,8,"crossing: side none, ahead medium, slow",18,15.0000
+actr,roundabout,8,"crossing: side none, ahead short, slow",10,inf
+actr,roundabout,8,"crossing: side short, medium",61,11.0000
+actr,roundabout,8,"crossing: side short, slow",51,13.0000
+actr,roundabout,9,"crossing: side none, ahead long, medium",41,12.0000
+actr,roundabout,9,"crossing: side none, ahead long, slow",21,15.0000
+actr,roundabout,9,"crossing: side none, ahead medium, medium",35,13.0000
+actr,roundabout,9,"crossing: side none, ahead medium, slow",17,17.0000
+actr,roundabout,9,"crossing: side none, ahead short, medium",15,9.0000
+actr,roundabout,9,"crossing: side none, ahead short, slow",14,13.0000
+actr,roundabout,9,"crossing: side short, medium",58,16.0000
+actr,roundabout,9,"crossing: side short, slow",48,16.0000

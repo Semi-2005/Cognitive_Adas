@@ -1,118 +1,84 @@
-# SOAR ile highway-env'de araç sürme
+# Cognitive_Adas
 
-Araç, `agents/soar/rules/driving.soar` dosyasındaki Soar IF-THEN kurallarıyla sürülür. Python yalnızca köprü görevi görür: durumu Soar'a yazar, Soar'ın kararını okur ve ortama iletir.
+How does a deliberate decision become automatic with practice? Two cognitive models, one in
+Soar and one in ACT-R, drive in [highway-env](https://highway-env.farama.org/) and repeatedly
+judge gaps in traffic: on a **highway**, at an **intersection** and at a **roundabout**. Both get
+the same cues, the same knowledge, the same controls and the same traffic, so differences come
+from the architectures. Thinking takes time, and the car keeps moving meanwhile.
 
-```
-highway-env ──> adapter.py ──> input-link (^car ...) ──> Soar: öner → değerlendir → seç → uygula
-     ▲                                                                       │
-     └──────────── env.step(eylem) <── output-link (^command ^action ^rule) ◄┘
-```
+Course project, Cognitive Architectures (CSE3271). Design, decisions and criteria: `CLAUDE.md`.
+Tasks and schedule: `PROGRESS.md`.
 
-## 1. Windows kurulumu
+| Part | Status |
+| --- | --- |
+| Scenarios, shared cues, experiment, analysis, tests | done |
+| ACT-R model | done, results in `report/actr_results.md` |
+| Soar model for this comparison (`agents/soar/gap_agent.py`) | to be added, see below |
+| Soar highway demo (`run_soar.py`) | done, see `agents/soar/README.md` |
 
-Gereken: **64 bit Python 3.10–3.13** (python.org'dan). Soar ayrıca indirilmez, `soar-sml` paketinin içinde gelir.
+## Setup
 
-PowerShell'de proje klasörüne gidin ve şunları çalıştırın:
+Python 3.10 or newer. Run everything from the repository root.
 
-```powershell
-cd C:\Users\Kursat\Cognitive-Adas
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-python test_soar_kurulum.py
-```
-
-Son komut `Soar sürümü: 9.6.x` ve `Kurulum tamam.` yazmalı.
-
-> `Activate.ps1` "running scripts is disabled" hatası verirse bir kez şunu çalıştırın:
-> `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`
-> (ya da `cmd` içinde `.venv\Scripts\activate.bat` kullanın).
-
-## 2. Çalıştırma
-
-```powershell
-# Pencerede gerçek zamanlı izle: 15 m/s ile başlar, 25 m/s hedefe çıkar, 30 s sürer
-python run_soar.py --render
-
-# Daha yavaş başla, daha uzun sür
-python run_soar.py --render --start-speed 10 --duration 60
-
-# Her adımda durumu, Soar'ın seçtiği kuralı ve aday kuralları yazdır
-python run_soar.py --render --verbose --speeds 30
-
-# S1 ani engel senaryosu
-python run_soar.py --render --verbose --scenario obstacle --speeds 25
-
-# Hız deneyi (görüntüsüz, hızlı): 5 hız × 10 bölüm
-python run_soar.py --speeds 15 20 25 30 35 --episodes 10
-python run_soar.py --scenario obstacle --speeds 15 20 25 30 35 --episodes 10
-python run_soar.py --traffic light --speeds 20 30 40 --episodes 5
+```bash
+python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
+pip install highway-env==1.12.2 pandas matplotlib pytest ruff
+pytest -q
 ```
 
-| Parametre | Anlamı |
-|---|---|
-| `--speeds` | Ego aracın hedef hızları (m/s). 25 m/s = 90 km/h, 35 m/s = 126 km/h |
-| `--start-speed` | Başlangıç hızı (varsayılan 15 m/s). Kurallar aracı hedef hıza çıkarır |
-| `--duration` | Bölüm süresi, saniye (varsayılan 30) |
-| `--fast` | `--render` ile pencereyi beklemeden hızlı oynatır |
-| `--scenario` | `highway` (S2+S3) veya `obstacle` (S1 ani engel) |
-| `--traffic` | `light` / `normal` / `dense` |
-| `--episodes`, `--seed` | Her hız için bölüm sayısı ve ilk tohum. Aynı tohum aynı trafiği verir |
-| `--verbose` | Her kararı yazdırır |
-| `--watch 1` | Soar'ın kendi izini gösterir (seçilen operatörler). `--watch 5` en ayrıntılısıdır |
-| `--no-delay` | Model süresi gecikmesini kapatır |
+For ACT-R (tested on macOS, Apple Silicon); without it, its tests are skipped:
 
-Her koşu `results/` klasörüne iki dosya yazar. `*.jsonl` her adımın durumunu, eylemini ve kural izini içerir. `*_summary.csv` bölüm başına metrikleri (çarpışma, ortalama hız, min. TTC, şerit değişimi, tepki süresi, karar başına döngü) içerir.
+```bash
+brew install sbcl
+python -m tools.setup_actr      # downloads ACT-R 7.27.7 and builds it into third_party/
+```
 
-## 3. Dosyalar
+## Watch a driver
 
-| Dosya | Görevi | CoALA karşılığı |
-|---|---|---|
-| `env/adapter.py` | highway-env → sembolik durum (Tablo 4 alanları) | Algılama |
-| `env/scenarios.py` | Ortam ayarları, hız, S1 engel ekleme | Ortam |
-| `agents/base.py` | Ortak `DriverAgent` arayüzü (ACT-R ajanı da bunu uygular) | — |
-| `agents/soar/soar_agent.py` | Python ↔ Soar köprüsü (SML) | Working memory I/O |
-| `agents/soar/rules/driving.soar` | Sürüş kuralları | Procedural bellek |
-| `run_soar.py` | Ortak koşturucu, metrikler, loglama | Karar döngüsü dış halkası |
+```bash
+python -m env.runner --arch actr --scenarios intersection --seeds 0 --render
+```
 
-## 4. Soar kuralları nasıl çalışıyor
+The same traffic, first drive and after 50 practice drives (`python -m analysis.demo`):
 
-Her simülasyon adımında (0.2 s) Python, `^car` altına yeni durumu yazar ve `^step`'i artırır. Soar tarafında şunlar olur:
+![Intersection, first drive and after practice](results/figures/demo_intersection.gif)
 
-1. **Yorumlama (elaboration).** Ham sayılardan sembolik sonuçlar çıkar: `^hazard-close yes` (önde kaçılması gereken tehlike var), `^can-go left` (sol şerit boş ve şerit değişimi sürmüyor), `^better-lane left` (sol şerit daha açık). Bu, CoALA'daki *iç eylem: akıl yürütme* adımıdır.
-2. **Öner.** Koşulu tutan her karar tablosu satırı bir `drive` operatörü önerir. Her operatör `^action`, `^rule` ve `^priority` taşır.
-3. **Değerlendir.** Tercih kuralları devreye girer. `higher-priority` kuralı güvenliği hızın önüne koyar, T1 kuralı ise eşitlikte freni şerit değiştirmeye tercih eder.
-4. **Seç ve uygula.** Soar'ın karar prosedürü bir operatör seçer. Uygulama kuralı output-link'e `^command ^action SLOWER ^rule K4` yazar. Aynı anda önerilen tüm adaylar da `^candidate` olarak yazılır; karar izi bunlardan oluşur.
+## Reproduce the results
 
-| Kural | EĞER | O HALDE | Öncelik |
-|---|---|---|---|
-| K1 | TTC < 1.5 s ve iki yan şerit de dolu | SLOWER | 100 |
-| K2 | tehlike yakın ve sol boş | LANE_LEFT | 90 |
-| K3 | tehlike yakın, sol dolu, sağ boş | LANE_RIGHT | 90 |
-| K4 | TTC < 3 s | SLOWER | 80 |
-| K4b | takip süresi (headway) < 1.5 s | SLOWER | 75 |
-| K5 | öndeki araç hedef hızdan 5 m/s yavaş, 40 m'den yakın, yan şerit boş ve daha açık | şerit değiştir (eşitlikte sol) | 50/49 |
-| K6 | önde 60 m boş yol var ve hız hedefin altında | FASTER | 20 |
-| K8 | hız hedefin 3 m/s üstünde | SLOWER | 15 |
-| K7 | hiçbiri | IDLE | 0 |
+```bash
+python -m env.runner --arch reference
+python -m env.runner --arch actr
+python -m analysis.criteria       # criteria K1-K7
+python -m analysis.sensitivity    # exploratory runs
+python -m analysis.traces         # worked examples
+python -m analysis.plots          # figures
+python -m analysis.diagram        # information flow of the ACT-R model
+```
 
-"Tehlike yakın" iki durumu kapsar: duran engelin 25 m'den ya da 3 s'den yakın olması, ya da herhangi bir araçla TTC'nin 1.5 s'nin altına düşmesi.
+Every decision and episode is stored in `results/data/` and committed, so the analysis works
+without installing ACT-R or Soar. The same seeds give the same numbers.
 
-**Plandaki tabloya göre değişiklikler** (ekip arkadaşınla konuşup ACT-R tarafına da aynen taşınmalı):
+## Layout
 
-- **K4b eklendi.** Öndeki araca 1.5 s'den yakın takip edilirse yavaşlanıyor. Bu kural olmadan araç, sert fren yapan öndeki araca çarpıyordu.
-- **K8 eklendi.** Hedef hızın üstündeyken yavaşlanıyor; farklı hız denemeleri için gerekli.
-- **K2/K3 genişletildi.** Engel için 25 m sınırına ek olarak 3 s sınırı da var, çünkü 35 m/s'de 25 m yalnızca 0.7 s eder. Kaçış artık sert fren yapan araçlar için de çalışıyor.
-- **K5'e "daha açık şerit" koşulu eklendi.** Bu koşul olmadan araç şeritler arasında zikzak çiziyordu.
+| Path | Content |
+| --- | --- |
+| `env/knowledge.py` | The only source of knowledge: cues, 27 facts about gaps, reference decision |
+| `env/scenarios.py`, `env/adapter.py` | highway-env scenarios and highway perception |
+| `env/cues.py` | State of the simulation → cues; decision → action. Shared by both models |
+| `env/agent_api.py`, `env/runner.py` | The interface of the models and the experiment |
+| `agents/actr/` | `driver-model.lisp` (the model), `bridge.lisp` and `actr_agent.py` (connection) |
+| `agents/soar/` | Soar highway demo; the comparison model goes here |
+| `analysis/` | Criteria, figures, traces, exploratory runs, animation |
 
-Eşiklerin tamamı `.soar` dosyasının başındaki `^params` bloğunda toplu duruyor. Bunlar ajanın dünya bilgisidir (CoALA'da semantic bilgi). Pilot deneyden sonra orada ayarlanıp dondurulabilir.
+## Adding the Soar model to the comparison
 
-## 5. Model süresi
-
-Her karar, harcanan Soar karar döngüsü sayısı × 50 ms olarak hesaplanır. Şu an her karar 1 döngü, yani 50 ms sürüyor; bu da 0.2 s'lik adım içinde kalıyor. Chunking veya alt hedefler (impasse) eklendiğinde döngü sayısı değişecek. H2 hipotezi tam olarak bunu ölçüyor (`cycles_per_decision` sütunu).
-
-## 6. Sorun giderme
-
-- **`ModuleNotFoundError: soar_sml`**: Sanal ortam etkin değil ya da Python 32 bit. `python -c "import struct; print(struct.calcsize('P')*8)"` çıktısı 64 olmalı.
-- **Pencere açılmıyor ya da donuyor**: `--render` olmadan çalıştırın. Pencereyi kapatmak için terminalde Ctrl+C kullanın.
-- **Kural dosyasında hata**: Hata mesajı Soar'ın ayrıştırıcı çıktısını gösterir. Kural adı ve satır orada yazar.
+1. Write `agents/soar/gap_agent.py` with a class `SoarGapAgent(learning, seed)` that follows
+   `Agent` in `env/agent_api.py`. It receives four symbolic cues and answers `go`, `wait` or
+   `change`. The Python connection in `soar_agent.py` can be reused.
+2. `Result.steps` is the number of decision cycles, `Result.impasse` must be `True` or `False`.
+3. Situations that need thinking must lead to a tie impasse, and learning must be on
+   (`chunk always`). Otherwise there is nothing that could become automatic.
+4. Generate the facts with a `render_soar` function in `tools/gen_knowledge.py`. Do not write
+   them by hand.
+5. Run `python -m env.runner --arch soar`, then `python -m analysis.criteria` and
+   `python -m analysis.plots`. The comparison (K3) and the Soar curves appear by themselves.

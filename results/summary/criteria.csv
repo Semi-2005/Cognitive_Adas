@@ -1,0 +1,27 @@
+criterion,architecture,condition,scenario,evidence,outcome
+K1,actr,off,highway,99.92% correct (5 errors in 6097),met
+K1,actr,off,intersection,99.88% correct (3 errors in 2520),met
+K1,actr,off,roundabout,99.94% correct (2 errors in 3201),met
+K1,actr,on,highway,99.99% correct (1 errors in 11477),met
+K1,actr,on,intersection,100.00% correct (0 errors in 2992),met
+K1,actr,on,roundabout,99.95% correct (2 errors in 3745),met
+K2,actr,off,highway,block 10 at 104.7% of block 1,met
+K2,actr,off,intersection,block 10 at 103.1% of block 1,met
+K2,actr,off,roundabout,block 10 at 104.8% of block 1,met
+K2,actr,on,highway,block 10 at 42.7% of block 1,met
+K2,actr,on,intersection,block 10 at 47.7% of block 1,met
+K2,actr,on,roundabout,block 10 at 42.3% of block 1,met
+K3,actr,on,highway,median encounter 25; reached in 70% of 107 cases,open
+K3,actr vs soar,on,highway,needs both models,open
+K3,actr,on,intersection,median encounter 14; reached in 82% of 56 cases,open
+K3,actr vs soar,on,intersection,needs both models,open
+K3,actr,on,roundabout,median encounter 13.5; reached in 90% of 78 cases,open
+K3,actr vs soar,on,roundabout,needs both models,open
+K3,actr,on,all,median encounter 16; reached in 79% of 241 cases,open
+K3,actr vs soar,on,all,needs both models,open
+K4,actr,off,highway,mean SD 560.0,met
+K4,actr,off,intersection,mean SD 328.0,met
+K4,actr,off,roundabout,mean SD 540.1,met
+K4,actr,on,highway,mean SD 243.5,met
+K4,actr,on,intersection,mean SD 311.0,met
+K4,actr,on,roundabout,mean SD 306.1,met

@@ -3,15 +3,22 @@
   highway  : Genel otoyol sürüşü, yoğun trafik (S2 araç takibi + S3 şerit değiştirme).
   obstacle : S1 ani engel. Bölümün ortasında ego aracın önüne, aynı şeride duran bir
              engel bırakılır. Boş şerit varsa kaçmalı, yoksa fren yapmalı.
+  intersection : Işıksız kavşakta sola dönüş; kesişen trafikte boşluk bulma.
+  roundabout   : Dönel kavşağa giriş ve karşıdan çıkış; halkadaki trafikte boşluk bulma.
+
+Modellerin karşılaştırıldığı üç senaryo: highway, intersection, roundabout (env/runner.py).
 
 Hız denemeleri için `target_speed` ego aracın hedef hızıdır (m/s). Ego bölüme bu
 hızla başlar ve Soar kuralları da bu hızı korumaya çalışır.
 """
 from __future__ import annotations
 
+import warnings
+
 import gymnasium as gym
 import highway_env  # noqa: F401  (ortamları gym'e kaydeder)
 import numpy as np
+from highway_env.vehicle.behavior import IDMVehicle
 from highway_env.vehicle.objects import Obstacle
 
 POLICY_FREQ = 5  # Hz: ajan saniyede 5 karar verir (her karar 0.2 s)
@@ -37,25 +44,58 @@ BASE_CONFIG = {
     "show_trajectories": False,
 }
 
+# Kavşak ortamlarının kendi yolu ve trafiği var; yalnızca karar sıklığı ve süre ayarlanır.
+JUNCTION_CONFIG = {
+    "policy_frequency": POLICY_FREQ,
+    "simulation_frequency": 15,
+    "duration": 40,              # saniye, otoyolla aynı
+}
+
 SCENARIOS = {
     "highway": {},
     "obstacle": {"vehicles_count": 20},
+    # Araç üretme olasılığı her adımda uygulanır; 5 Hz'de varsayılan trafik için 0.6 / 5.
+    "intersection": {"spawn_probability": 0.6 / POLICY_FREQ,
+                     "action": {"type": "DiscreteMetaAction", "lateral": False,
+                                "target_speeds": [0, 4.5, 9]}},
+    "roundabout": {"action": {"type": "DiscreteMetaAction", "lateral": False,
+                              "target_speeds": [0, 4, 8]}},
 }
+
+# Kavşaklarda v0: yeni sürümlerde (intersection-v2, roundabout-v1) bazı araçlar geri geri
+# gidiyor ve yapay kazalara yol açıyor (highway-env 1.12.2 ile denendi).
+ENV_IDS = {
+    "highway": "highway-v0",
+    "obstacle": "highway-v0",
+    "intersection": "intersection-v0",
+    "roundabout": "roundabout-v0",
+}
+JUNCTIONS = ("intersection", "roundabout")
 
 
 # Trafik yoğunluğu: yolda kaç araç var (diğer araçlar ~20-25 m/s ile gider)
 TRAFFIC = {"light": 10, "normal": 30, "dense": 50}
 
 
+# Kavşak ortamı bu sınıf ayarlarını bütün program için değiştiriyor. Geri alınmazsa, aynı
+# işlemde sonra koşan otoyol ve dönel kavşak bölümlerinde trafik farklı davranır.
+_TRAFFIC_DEFAULTS = {name: getattr(IDMVehicle, name)
+                     for name in ("DISTANCE_WANTED", "COMFORT_ACC_MAX", "COMFORT_ACC_MIN")}
+
+
 def make_env(scenario: str = "highway", render: bool = False, traffic: str | None = None,
-             duration: float | None = None):
-    cfg = dict(BASE_CONFIG)
+             duration: float | None = None, render_mode: str = "human"):
+    cfg = dict(JUNCTION_CONFIG if scenario in JUNCTIONS else BASE_CONFIG)
     cfg.update(SCENARIOS[scenario])
     if duration:
         cfg["duration"] = duration
     if traffic:
         cfg["vehicles_count"] = TRAFFIC[traffic]
-    env = gym.make("highway-v0", render_mode="human" if render else None, config=cfg)
+    for name, value in _TRAFFIC_DEFAULTS.items():
+        setattr(IDMVehicle, name, value)
+    with warnings.catch_warnings():
+        warnings.filterwarnings("ignore", message=".*is out of date.*")
+        env = gym.make(ENV_IDS[scenario], render_mode=render_mode if render else None, config=cfg)
     return env
 
 
