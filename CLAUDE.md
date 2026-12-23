@@ -2,7 +2,7 @@
 
 Bu dosya, Claude Code'un bu depoda çalışırken bilmesi gerekenleri içerir: amaç, kararlar,
 görevin tanımı, deney düzeni, kriterler ve bilinen tuzaklar.
-Son güncelleme: 23 Aralık 2026 (D21–D28: üç highway-env senaryosu).
+Son güncelleme: 23 Aralık 2026 (D21–D29: üç highway-env senaryosu).
 
 ---
 
@@ -95,6 +95,7 @@ Son güncelleme: 23 Aralık 2026 (D21–D28: üç highway-env senaryosu).
 | D26 | 23.12.2026 | K1–K7 yeni göreve göre yazıldı ve değerlendirme koşularından **önce** commit edildi (`7b2dd72`, `analysis/criteria.py`). Eşikler (K1 %95, K2 %60 ve ±%10) eskisiyle aynı. | Sonuca göre kriter seçmemek. K2 baştan aynı karışımla ağırlıklandırılır; sarı ışık deneyinde bu eksikti. |
 | D27 | 23.12.2026 | Bütün kararlar ve bölümler `results/data/` altında sıkıştırılmış olarak **git'e girer**. | Her iki taraf da diğerinin yazılımını kurmadan karşılaştırma yapabilsin. |
 | D28 | 23.12.2026 | ACT-R kurallarında olumsuz koşul (`- slot değer`) kullanılmaz; "kimse yok" boş alanla gösterilir. | ACT-R olumsuz koşullu kuralları derlemiyor; model sessizce hiç öğrenmiyordu. Test: `tests/test_actr.py`. |
+| D29 | 23.12.2026 | İlk değerlendirme koşuları **geçersiz sayıldı ve silindi**; deney düzeltmeden sonra baştan koşuldu. Kriterler ve parametreler değişmedi. | highway-env'in kavşak ortamı diğer araçların sınıf ayarlarını bütün işlem için değiştiriyor; aynı işlemde sonra koşan bölümler farklı trafik görüyordu. `make_env` artık ayarları her bölümde geri alıyor (`tests/test_driving.py`). |
 
 **Açık kararlar (kullanıcıya veya hocaya sorulacak):** `PROGRESS.md` içindeki Q listesi.
 
@@ -232,7 +233,8 @@ yapar. `init-soar` chunk'ları korur, `excise` siler.
 **ACT-R:** `reset` öğrenilenleri siler. Olumsuz koşullu kurallar derlenmez (D28). Yeni kural
 düşük faydayla başlar; hemen kullanılmaması hata değildir.
 
-**highway-env:** `v1`/`v2` kavşaklarda araçlar geri gidebiliyor (D25). Kavşakta araç üretme
+**highway-env:** Kavşak ortamı araçların sınıf ayarlarını kalıcı değiştirir (D29); ortamı hep
+`make_env` ile kur. `v1`/`v2` kavşaklarda araçlar geri gidebiliyor (D25). Kavşakta araç üretme
 olasılığı her adımda uygulanır; karar sıklığı değişirse ölçekle. Diğer araçlar kendi aralarında
 çarpışıp yolu kapatabilir (`others_crashed`). `requirements.txt` içindeki `pygame` ile
 highway-env'in istediği `pygame-ce` aynı klasöre kurulur; birini kur.

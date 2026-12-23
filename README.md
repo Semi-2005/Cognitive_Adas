@@ -39,6 +39,10 @@ python -m tools.setup_actr      # downloads ACT-R 7.27.7 and builds it into thir
 python -m env.runner --arch actr --scenarios intersection --seeds 0 --render
 ```
 
+The same traffic, first drive and after 50 practice drives (`python -m analysis.demo`):
+
+![Intersection, first drive and after practice](results/figures/demo_intersection.gif)
+
 ## Reproduce the results
 
 ```bash

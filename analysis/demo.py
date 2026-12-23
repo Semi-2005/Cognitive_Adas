@@ -83,7 +83,9 @@ def make(scenario: str, env_seed: int) -> None:
             if index >= len(frames):
                 text = f"{outcome} after {len(frames) / POLICY_FREQ:.1f} s"
                 ImageDraw.Draw(both).text((left + 10, height + 3), text, fill=INK, font=font(14))
-        pictures.append(both.quantize(64))
+        pictures.append(
+            both.quantize(128, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE)
+        )
     FIGURES.mkdir(parents=True, exist_ok=True)
     path = FIGURES / f"demo_{scenario}.gif"
     pictures[0].save(
