@@ -34,6 +34,7 @@ python -m analysis.criteria       # criteria K1-K6
 python -m analysis.sensitivity    # exploratory runs
 python -m analysis.traces         # worked examples
 python -m analysis.plots          # figures
+python -m analysis.diagram        # information flow of the ACT-R model
 ```
 
 Raw trials go to `results/` and stay out of git. The tables in `results/summary/` and the

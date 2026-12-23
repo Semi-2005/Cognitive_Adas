@@ -51,6 +51,10 @@ language model: the framework is used only to name the memories, actions and cyc
 | External actions | Key press through the `manual` buffer | `g` = go, `s` = stop, `y` = yield |
 | Decision cycle | Match → select by utility → fire → update | Ends with the key press; the reward follows |
 
+![Information flow](../results/figures/figB_actr_model.png)
+
+**Model diagram.** Blue: one decision. Orange, dashed: learning.
+
 ## 2. Model
 
 ### 2.1 Inputs, outputs and representation
@@ -339,12 +343,15 @@ Check every entry against the original before submission.
 
 - Anderson, J. R., Bothell, D., Byrne, M. D., Douglass, S., Lebiere, C., & Qin, Y. (2004).
   An integrated theory of the mind. *Psychological Review, 111*(4), 1036–1060.
+  https://doi.org/10.1037/0033-295X.111.4.1036
 - Gazis, D., Herman, R., & Maradudin, A. (1960). The problem of the amber signal light in
-  traffic flow. *Operations Research, 8*(1), 112–132.
+  traffic flow. *Operations Research, 8*(1), 112–132. https://doi.org/10.1287/opre.8.1.112
 - Sumers, T. R., Yao, S., Narasimhan, K., & Griffiths, T. L. (2024). Cognitive
   architectures for language agents. *Transactions on Machine Learning Research*.
+  https://arxiv.org/abs/2309.02427
 - Taatgen, N. A., & Lee, F. J. (2003). Production compilation: A simple mechanism to model
   complex skill acquisition. *Human Factors, 45*(1), 61–76.
+  https://doi.org/10.1518/hfes.45.1.61.27224
 - ACT-R 7.27.7 [Computer software]. http://act-r.psy.cmu.edu/software/
 
 ## 8. Use of generative AI

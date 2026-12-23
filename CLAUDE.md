@@ -145,9 +145,11 @@ driver-models/
     criteria.py              # K1–K6 hesapları
     sensitivity.py           # keşif koşuları (D19)
     traces.py                # rapor için örnek izler
+    diagram.py               # ACT-R bilgi akışı diyagramı
   report/
     actr_results.md          # raporun ACT-R bölümü (İngilizce)
     actr_aciklama_tr.md      # ekip için Türkçe çalışma notu
+    project_draft.docx       # hocaya gösterilecek taslak
   tests/
   results/                   # ham CSV'ler (git'e girmez), özetler girer
   videos/
@@ -567,7 +569,7 @@ test edilebilir.
 
 - Gazis, D., Herman, R., & Maradudin, A. (1960). The problem of the amber signal
   light in traffic flow. *Operations Research, 8*(1), 112–132.
-- Laird, J. E. (2022a). *Introduction to the Soar cognitive architecture*. arXiv:2205.03854.
+- Laird, J. E. (2022a). *Introduction to Soar*. arXiv:2205.03854.
 - Laird, J. E. (2022b). *An analysis and comparison of ACT-R and Soar*. arXiv:2201.09305.
 - Laird, J. E., Rosenbloom, P. S., & Newell, A. (1986). Chunking in Soar. *Machine
   Learning, 1*(1), 11–46.

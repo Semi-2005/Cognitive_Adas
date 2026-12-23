@@ -11,8 +11,9 @@ K1–K6 ise raporun değerlendirme kriterleridir.
 | --- | --- |
 | Ortak kod (`env/`, `analysis/`, testler) | Bitti, GitHub'da `ACT-R` dalında |
 | ACT-R modeli, deney ve sonuç metni | Bitti: [report/actr_results.md](report/actr_results.md) |
-| SOAR modeli | Başlamadı |
+| SOAR modeli | Arkadaşının deposunda otoyol sürüş prototipi var; kavşak görevi ve öğrenme henüz yok (Q5) |
 | Rapor (Word şablonu) | Başlamadı, ACT-R verisi hazır |
+| Hocaya gösterilecek taslak | Hazır: [report/project_draft.docx](report/project_draft.docx); sarı alanlar doldurulacak |
 | Sunum | Başlamadı |
 
 ---
@@ -52,8 +53,8 @@ Kod ve deney tamam. Kalan işler paylaşım, rapor ve sunum.
   - K2 neden sağlanmadı? (%72,6; hedef en çok %60)
   - Öğrenilen tek adımlık kurallar neden hiç seçilmedi?
   - "Olgular önceden 10 kez kullanıldı" varsayımı sonucu nasıl etkiliyor?
-- [ ] **A3** (Çarşamba) Bilgi akışı diyagramı: girdi → bellekler → karar → tuş → ödül. Şablon
-  akış yönünü gösteren etiketli bir diyagram ya da tablo istiyor; bizde yok
+- [x] **A3** (Çarşamba) Bilgi akışı diyagramı: `results/figures/figB_actr_model.png`
+  (`python -m analysis.diagram`)
 - [ ] **A4** (Çarşamba) `actr_results.md` içeriğini Word şablonuna taşı (eşleme §5'te)
 - [ ] **A5** (Çarşamba) "Cognitive-science background" bölümünü yaz: pratikle otomatikleşme ve
   sarı ışık ikilemi. Kaynaklar CLAUDE.md §14'te. Koddan gelmiyor ve henüz hiç yazılmadı
@@ -72,7 +73,7 @@ Ayrıntılı tanım: CLAUDE.md §5.5 (kurallar), §12 (bilinen tuzaklar).
 - [ ] **S1** (Salı) Kurulum: SOAR dalına `origin/ACT-R`'yi birleştir, sonra
   `pip install soar-sml pandas matplotlib pytest ruff` ve `pytest -q`. ACT-R kurulu değilse
   1 atlanan test normaldir. `soar-sml` 9.6.5 macOS, Windows ve Linux için hazır paket sunuyor
-- [ ] **S2** (Salı) Küçük bir betikle Soar'ı Python'dan çalıştır: çekirdek aç, girdi yaz, çıktı
+- [ ] **S2** (Salı) *Arkadaşının prototipi bunu zaten yapıyor; doğrulayınca işaretleyin.* Küçük bir betikle Soar'ı Python'dan çalıştır: çekirdek aç, girdi yaz, çıktı
   oku. CLAUDE.md'de `VERIFY` yazan çağrıları burada doğrula
 - [ ] **S3** (Çarşamba) `tools/gen_knowledge.py` içine `render_soar` ekle ve `TARGETS`'a kaydet.
   *Bitti:* 27 olgunun tablolarla aynı olduğunu gösteren test geçiyor
@@ -136,7 +137,7 @@ haberleşin, çünkü iki modelin sonucunu da etkiler.
 | Architecture and mechanisms | Üç öğrenme mekanizması ve formülleri | AR 1.1; eksiği A6 | S10 |
 | Comparative analysis | Farkların nedeni | O2 | O2 |
 | **CoALA Model and Components** (28 p) | | | |
-| Overview | Bilgi akışı diyagramı | A3 | S10 |
+| Overview | Bilgi akışı diyagramı (`figB_actr_model.png`) | Hazır | S10 |
 | Inputs, outputs | İpuçları, `go`/`stop`/`yield`, ölçülen değişkenler ve birimleri | AR 2.1 | S10 |
 | Memory structures | 18 durma ve 9 geçiş olgusu, ön kullanım 10 kez / 1000 s, erişim süresi formülü | AR 1.3, 2.3; eksiği A6 | S10 |
 | Actions, decision rules | Kural tablosu; hatırlanamazsa `stop` | AR 2.2 | S10 |
@@ -163,6 +164,8 @@ teslim tarihi.
 
 ## 6. Karar ve soru bekleyenler
 
+- [ ] **Q5** (**en acil**) İki model aynı görevi çözmeli. ACT-R kavşak kararını, arkadaşının Soar kodu
+  otoyol sürüşünü çözüyor ve öğrenme içermiyor. Bu plan ve hoca taslağı kavşak görevini varsayıyor
 - [ ] **Q1** highway-env katmanı bırakılsın mı? Bu plan bırakıldığını varsayıyor. Kalırsa
   perşembeye sığması riskli: adaptör, referans ajan, iki modelin koşuları ve yeni paketler gerekir
 - [ ] **Q2** Hocaya sorulacak: teslim tarihi ve biçimi, geçerli puanlama (yönerge ile şablon
@@ -178,3 +181,4 @@ teslim tarihi.
 | --- | --- |
 | 22.12 | ACT-R modeli, deneyi ve sonuç metni bitti (A0). Ortak analiz kodu, taklit Soar verisiyle denendi ve çalışıyor. Bu plan yazıldı. |
 | 22.12 | A1: ortak kod ve ACT-R tarafı GitHub'a gönderildi. A2 için Türkçe çalışma notu eklendi. Rapora blok karışımı düzeltmesi eklendi (`k2_same_mix.csv`); K2 sonucu değişmedi. |
+| 22.12 | Hocaya gösterilecek 5 sayfalık İngilizce Word taslağı ve bilgi akışı diyagramı (A3) hazırlandı. Kaynakça kayıtları Crossref ve arXiv'den doğrulandı. |
