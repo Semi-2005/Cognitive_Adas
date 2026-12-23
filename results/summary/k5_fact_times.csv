@@ -1,5 +1,0 @@
-case,n,mean_ms,sd_ms
-"dry fact, first use in the run",90,911.3556,470.2162
-"dry fact, last practice block",74,639.2973,298.4668
-"wet fact, first use in the transfer block",72,1244.9444,518.0363
-"wet fact, later uses in the transfer block",28,1419.1429,806.6107

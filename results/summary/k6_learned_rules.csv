@@ -1,6 +1,0 @@
-kind,mean,min,max,share
-cues -> action,6.3000,4.0000,8.0000,0.1957
-skips the first retrieval,14.8000,12.0000,17.0000,0.4596
-skips the second retrieval,11.1000,10.0000,12.0000,0.3447
-all rules,32.2000,27.0000,37.0000,1.0000
-"of these, only for the wet road",7.1000,4.0000,10.0000,0.2205

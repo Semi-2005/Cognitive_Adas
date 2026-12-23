@@ -1,10 +1,10 @@
 """Tests of the ACT-R model. They need the ACT-R build from tools/setup_actr.py."""
 
+from itertools import product
+
 import pytest
 
-from env.knowledge import needs_deliberation, reference_action
-from env.scenarios import make_blocks, train_configs
-from env.scenarios import test_configs as wet_configs
+from env.knowledge import CUES, facts_needed, reference_decision
 from tools.setup_actr import CORE_PATH
 
 if not CORE_PATH.exists():
@@ -12,11 +12,7 @@ if not CORE_PATH.exists():
 
 from agents.actr.actr_agent import ActrAgent
 
-YELLOW = dict(
-    light="yellow", distance="near", speed="mid", surface="dry", follower="none",
-    pedestrian="none",
-)  # fmt: skip
-SINGLE_STEP_RULES = {"pedestrian-yield", "red-stop", "green-go", "unknown-light-stop"}
+HARD = dict(stream="lane", ahead="medium", side="short", speed="fast")
 
 
 @pytest.fixture
@@ -32,60 +28,59 @@ def make_agent():
         agent.close()
 
 
-def play(agent, configs):
+def play(agent, cues, n):
     results = []
-    for config in configs:
-        results.append(agent.decide(config))
-        agent.feedback(results[-1].action == reference_action(config))
+    for _ in range(n):
+        results.append(agent.decide(cues))
+        agent.feedback(results[-1].decision == reference_decision(cues))
+        agent.rest(1)
     return results
 
 
-@pytest.mark.parametrize("configs", [train_configs(), wet_configs()], ids=["dry", "wet"])
-def test_every_config_is_answered_correctly_unless_recall_fails(make_agent, configs):
-    agent = make_agent(learning=False, seed=0)
-    results = play(agent, configs)
-    for config, result, detail in zip(configs, results, agent._details, strict=True):
-        if "FAILURE" in detail["retrieved"]:
-            assert result.action == "stop"
-        else:
-            assert result.action == reference_action(config)
-        assert (result.retrievals > 0) == needs_deliberation(config)
+def test_all_situations_are_decided_correctly_with_the_expected_retrievals(make_agent):
+    # Threshold far below any activation, so that no fact can be forgotten by chance
+    agent = make_agent(learning=False, seed=0, extra_parameters={"rt": -20})
+    for values in product(*CUES.values()):
+        cues = dict(zip(CUES, values, strict=True))
+        result = agent.decide(cues)
+        assert result.decision == reference_decision(cues), cues
+        assert result.retrievals == facts_needed(cues), cues
+        agent.rest(1)
 
 
-def test_unknown_light_is_a_safe_stop(make_agent):
-    assert make_agent(learning=False, seed=0).decide(YELLOW | {"light": "unknown"}).action == "stop"
+def test_forgotten_fact_leads_to_the_safe_default(make_agent):
+    agent = make_agent(learning=False, seed=0, extra_parameters={"rt": 20})
+    result = agent.decide(HARD | {"ahead": "long"})  # correct would be "go"
+    assert result.decision == "wait"
+    assert "fact-forgotten-wait" in agent.details["productions"]
 
 
-def test_same_seed_same_behaviour(make_agent):
-    trials = make_blocks(1)[0]
-    first = play(make_agent(learning=True, seed=1), trials)
-    assert play(make_agent(learning=True, seed=1), trials) == first
-    assert play(make_agent(learning=True, seed=2), trials) != first
+def test_same_seed_gives_the_same_run(make_agent):
+    first, second = (play(make_agent(learning=True, seed=3), HARD, 15) for _ in range(2))
+    assert first == second
 
 
-def test_learning_off_compiles_nothing(make_agent):
-    results = play(make_agent(learning=False, seed=0), [YELLOW] * 30)
+@pytest.mark.parametrize(
+    "cues",
+    [
+        HARD,
+        HARD | {"side": "none"},
+        HARD | {"ahead": "long"},
+        dict(stream="crossing", ahead="none", side="short", speed="slow"),
+        dict(stream="crossing", ahead="long", side="long", speed="medium"),
+        dict(stream="crossing", ahead="short", side="none", speed="medium"),
+    ],
+)
+def test_practice_builds_the_facts_into_rules(make_agent, cues):
+    """Every path through the model must be open to production compilation."""
+    agent = make_agent(learning=True, seed=1)
+    results = play(agent, cues, 60)
+    assert results[0].retrievals == facts_needed(cues)
+    assert min(r.retrievals for r in results) == 0
+    assert all(r.decision == reference_decision(cues) for r in results)
+
+
+def test_without_learning_nothing_changes(make_agent):
+    results = play(make_agent(learning=False, seed=1), HARD, 40)
     assert {r.learned_total for r in results} == {0}
     assert {r.retrievals for r in results} == {2}
-
-
-def test_practice_makes_decisions_faster_and_partly_retrieval_free(make_agent):
-    """The compiled rule competes with its parents, so it wins often but not always."""
-    results = play(make_agent(learning=True, seed=0), [YELLOW] * 60)
-    assert results[0].retrievals == 2
-    assert results[-1].learned_total > 0
-    assert any(r.retrievals == 0 for r in results[-20:])
-    early = sum(r.time_ms for r in results[:20])
-    late = sum(r.time_ms for r in results[-20:])
-    assert late < early / 2
-
-
-def test_rules_are_compiled_within_a_trial_only(make_agent):
-    """The pause between trials must keep unrelated trials from being merged."""
-    agent = make_agent(learning=True, seed=0)
-    play(agent, make_blocks(0)[0])
-    rules = agent.learned_rules()
-    assert rules
-    for rule in rules:
-        assert not any(name in rule["text"] for name in SINGLE_STEP_RULES)
-        assert rule["text"].count("cmd press-key") <= 1

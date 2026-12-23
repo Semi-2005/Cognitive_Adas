@@ -6,7 +6,6 @@ never reset between trials, because a reset would erase what it has learned.
 
 from __future__ import annotations
 
-import csv
 import json
 import subprocess
 from pathlib import Path
@@ -17,12 +16,9 @@ from env.knowledge import PRIOR_FACT_AGE_S, PRIOR_FACT_USES
 from tools.setup_actr import CORE_PATH, find_sbcl
 
 HERE = Path(__file__).resolve().parent
-ACTIONS = {"g": "go", "s": "stop", "y": "yield"}
+DECISIONS = {"g": "go", "w": "wait", "c": "change"}
 REWARD_CORRECT = 10
 REWARD_WRONG = 0
-PAUSE_S = 2  # simulated time between trials; base-level decay depends on it
-
-DETAIL_COLUMNS = ["trial_index", "decision_ms", "productions", "retrieved", "retrieval_ms"]
 
 
 class ActrError(RuntimeError):
@@ -30,8 +26,6 @@ class ActrError(RuntimeError):
 
 
 class ActrAgent:
-    name = "actr"
-
     def __init__(
         self,
         learning: bool,
@@ -47,7 +41,6 @@ class ActrAgent:
         command += ["--load", str(HERE / "bridge.lisp"), "--eval", "(serve)"]
         self._prior_uses = prior_uses
         self._log: list[str] = []
-        self._details: list[dict[str, Any]] = []
         self._process = subprocess.Popen(
             command,
             stdin=subprocess.PIPE,
@@ -67,31 +60,32 @@ class ActrAgent:
             self.close()
             raise
 
-    def decide(self, features: dict[str, str]) -> Result:
-        cues = " ".join(f"{name} {value}" for name, value in features.items())
-        answer = self._ask(f"(decide '({cues}))")
+    def decide(self, cues: dict[str, str]) -> Result:
+        # Nobody close is an empty slot, see driver-model.lisp
+        slots = " ".join(f"{name} {value}" for name, value in cues.items() if value != "none")
+        answer = self._ask(f"(decide '({slots}))")
         if answer["key"] is None:
-            raise ActrError(f"The model gave no response to {features}")
-        self._details.append(
-            {
-                "trial_index": len(self._details) + 1,
-                "decision_ms": answer["productions"][-1][1],
-                "productions": " ".join(name for name, _ in answer["productions"]),
-                "retrieved": " ".join(name or "FAILURE" for name, _ in answer["retrievals"]),
-                "retrieval_ms": " ".join(str(ms) for _, ms in answer["retrievals"]),
-            }
-        )
+            raise ActrError(f"The model gave no response to {cues}")
+        # Extra columns of the decision log. decision_ms leaves out the hand movement.
+        self.details = {
+            "decision_ms": answer["productions"][-1][1],
+            "productions": " ".join(name for name, _ in answer["productions"]),
+            "retrieved": " ".join(name or "FAILURE" for name, _ in answer["retrievals"]),
+            "retrieval_ms": " ".join(str(ms) for _, ms in answer["retrievals"]),
+        }
         return Result(
-            action=ACTIONS[answer["key"]],
+            decision=DECISIONS[answer["key"]],
             steps=len(answer["productions"]),
             time_ms=answer["time_ms"],
             retrievals=len(answer["retrievals"]),
-            impasse=None,
             learned_total=answer["learned_total"],
         )
 
     def feedback(self, correct: bool) -> None:
-        self._ask(f"(feedback {REWARD_CORRECT if correct else REWARD_WRONG} {PAUSE_S})")
+        self._ask(f"(feedback {REWARD_CORRECT if correct else REWARD_WRONG})")
+
+    def rest(self, seconds: float) -> None:
+        self._ask(f"(rest-for {seconds:.3f})")
 
     def close(self) -> None:
         if self._process.poll() is None:
@@ -112,30 +106,20 @@ class ActrAgent:
             "prior_fact_age_s": PRIOR_FACT_AGE_S,
             "reward_correct": REWARD_CORRECT,
             "reward_wrong": REWARD_WRONG,
-            "pause_s": PAUSE_S,
         }
 
     def learned_rules(self) -> list[dict[str, Any]]:
         """Name, utility and text of every compiled production."""
         return self._ask("(learned-rules)")
 
-    def trace(self, features: dict[str, str]) -> tuple[Result, list[str]]:
+    def trace(self, cues: dict[str, str]) -> tuple[Result, list[str]]:
         """Decide once with the ACT-R trace switched on, for worked examples."""
         self._send("(sgp :v t :trace-detail medium)")
         self._log.clear()
-        result = self.decide(features)
+        result = self.decide(cues)
         lines = list(self._log)
         self._send("(sgp :v nil)")
         return result, lines
-
-    def save_details(self, out_dir: Path, stem: str) -> None:
-        """Per-trial log in the order of the main CSV, and the rules learned in the run."""
-        with (out_dir / f"actr_detail_{stem}.csv").open("w", newline="") as handle:
-            writer = csv.DictWriter(handle, DETAIL_COLUMNS)
-            writer.writeheader()
-            writer.writerows(self._details)
-        rules = json.dumps(self.learned_rules(), indent=1)
-        (out_dir / f"actr_rules_{stem}.json").write_text(rules + "\n")
 
     def _send(self, form: str) -> None:
         self._process.stdin.write(form + "\n")

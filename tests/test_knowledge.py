@@ -1,79 +1,59 @@
-import pytest
+from itertools import product
 
 from env.knowledge import (
-    clear_facts,
-    is_dilemma,
-    reference_action,
-    stop_facts,
-    stopping_distance,
+    CUES,
+    DECISIONS,
+    FACTS,
+    facts_needed,
+    gap_bin,
+    reference_decision,
+    situation,
+    speed_bin,
 )
-from env.scenarios import all_configs
+
+ALL_CUES = [dict(zip(CUES, values, strict=True)) for values in product(*CUES.values())]
 
 
-def config(**changes):
-    base = dict(
-        light="yellow", distance="mid", speed="mid", surface="dry", follower="none",
-        pedestrian="none",
-    )  # fmt: skip
-    return base | changes
-
-
-@pytest.mark.parametrize(
-    ("speed", "surface", "metres"),
-    [
-        ("low", "dry", 19.9), ("low", "wet", 25.7), ("mid", "dry", 46.0),
-        ("mid", "wet", 62.1), ("high", "dry", 82.5), ("high", "wet", 114.0),
-    ],
-)  # fmt: skip
-def test_stopping_distance(speed, surface, metres):
-    assert stopping_distance(speed, surface) == pytest.approx(metres, abs=0.06)
-
-
-def test_stop_table():
-    safe = {key for key, result in stop_facts().items() if result == "safe"}
-    assert len(stop_facts()) == 18
+def test_fact_table_is_locked():
+    """The table follows from the formulas; changing a number must be a decision."""
+    safe = {key for key, value in FACTS.items() if value == "safe"}
+    assert len(FACTS) == 27
     assert safe == {
-        ("low", "dry", "mid"), ("low", "wet", "mid"),
-        ("low", "dry", "far"), ("low", "wet", "far"),
-        ("mid", "dry", "far"), ("mid", "wet", "far"), ("high", "dry", "far"),
+        *(("follow", "long", s) for s in ("slow", "medium", "fast")),
+        ("follow", "medium", "slow"), ("follow", "medium", "medium"),
+        *(("cross", "long", s) for s in ("slow", "medium", "fast")),
+        ("cross", "medium", "medium"), ("cross", "medium", "fast"),
+        *(("change", "long", s) for s in ("slow", "medium", "fast")),
+        ("change", "medium", "slow"),
     }  # fmt: skip
 
 
-def test_clear_table():
-    safe = {key for key, result in clear_facts().items() if result == "safe"}
-    assert len(clear_facts()) == 9
-    assert safe == {("near", "low"), ("near", "mid"), ("near", "high"), ("mid", "high")}
+def test_bins():
+    assert [gap_bin(s) for s in (0, 1.5, 3, 6)] == ["short", "medium", "long", "none"]
+    assert [speed_bin(v) for v in (0, 6, 20)] == ["slow", "medium", "fast"]
 
 
-def test_dilemma_zone():
-    zone = {(c["distance"], c["speed"], c["surface"]) for c in all_configs() if is_dilemma(c)}
-    assert zone == {("mid", "mid", "dry"), ("mid", "mid", "wet"), ("far", "high", "wet")}
+def test_reference_examples():
+    lane = dict(stream="lane", ahead="medium", side="long", speed="fast")
+    assert reference_decision(lane) == "change"
+    assert reference_decision(lane | {"side": "short"}) == "wait"
+    assert reference_decision(lane | {"ahead": "long"}) == "go"
+    crossing = dict(stream="crossing", ahead="none", side="medium", speed="slow")
+    assert reference_decision(crossing) == "wait"
+    assert reference_decision(crossing | {"speed": "medium"}) == "go"
 
 
-@pytest.mark.parametrize(
-    ("changes", "action"),
-    [
-        ({"pedestrian": "crossing", "light": "green"}, "yield"),
-        ({"pedestrian": "crossing", "light": "red"}, "yield"),
-        ({"light": "red"}, "stop"),
-        ({"light": "green"}, "go"),
-        ({"light": "unknown"}, "stop"),
-        ({"distance": "far"}, "stop"),
-        ({"distance": "near"}, "go"),
-        ({"distance": "mid", "speed": "high"}, "go"),
-        ({"follower": "close"}, "go"),
-        ({"follower": "none"}, "stop"),
-        ({"distance": "far", "speed": "high", "surface": "wet", "follower": "close"}, "go"),
-    ],
-)
-def test_reference_action(changes, action):
-    assert reference_action(config(**changes)) == action
+def test_every_situation_has_a_decision():
+    assert len(ALL_CUES) == 96
+    for cues in ALL_CUES:
+        assert reference_decision(cues) in DECISIONS
+        assert facts_needed(cues) in (0, 1, 2)
+        if cues["stream"] == "crossing":
+            assert reference_decision(cues) != "change"
 
 
-def test_follower_matters_only_in_the_dilemma_zone():
-    for c in all_configs():
-        differs = reference_action(c | {"follower": "none"}) != reference_action(
-            c | {"follower": "close"}
-        )
-        in_zone = c["light"] == "yellow" and c["pedestrian"] == "none" and is_dilemma(c)
-        assert differs == in_zone
+def test_situation_drops_only_cues_that_cannot_matter():
+    decisions = {}
+    for cues in ALL_CUES:
+        found = reference_decision(cues), facts_needed(cues)
+        assert decisions.setdefault(situation(cues), found) == found

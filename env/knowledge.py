@@ -1,94 +1,134 @@
-"""Single source of domain knowledge for both architectures.
+"""Domain knowledge of both models: cues, gap facts and the reference decision.
 
-Every fact the Soar and ACT-R models use is computed here from one small physics
-model, so any behavioural difference comes from the architecture and not from
-different knowledge. The kinematic form follows Gazis, Herman and Maradudin
-(1960); the numeric values are project assumptions.
+This is the only place where knowledge is defined. The Soar and ACT-R files are
+generated from it (tools/gen_knowledge.py), so both models know the same things.
+
+One question covers all three scenarios: is this gap large enough at my speed?
+    follow   the gap to the vehicle ahead
+    cross    the gap before the next vehicle crosses or merges into my path
+             (intersection, roundabout)
+    change   the gap in the neighbouring lane (highway)
+
+The numbers are assumptions of this project, not measured driver data.
 """
 
 from __future__ import annotations
 
-LIGHTS = ("green", "yellow", "red")
-DISTANCES = ("near", "mid", "far")
-SPEEDS = ("low", "mid", "high")
-SURFACES = ("dry", "wet")
-FOLLOWERS = ("none", "close")
-PEDESTRIANS = ("none", "crossing")
-
-FEATURES = {
-    "light": LIGHTS,
-    "distance": DISTANCES,
-    "speed": SPEEDS,
-    "surface": SURFACES,
-    "follower": FOLLOWERS,
-    "pedestrian": PEDESTRIANS,
+# Symbolic cues that a model receives. `stream` says what the side gap refers to.
+CUES: dict[str, tuple[str, ...]] = {
+    "stream": ("lane", "crossing"),
+    "ahead": ("none", "long", "medium", "short"),
+    "side": ("none", "long", "medium", "short"),
+    "speed": ("slow", "medium", "fast"),
 }
+DECISIONS = ("go", "wait", "change")
+SAFE_DEFAULT = "wait"
 
-REACTION_TIME_S = 1.0
-DECEL_MS2 = {"dry": 3.0, "wet": 2.0}  # comfortable deceleration
-YELLOW_S = 3.0
-SPEED_MS = {"low": 30 / 3.6, "mid": 50 / 3.6, "high": 70 / 3.6}  # bin representatives
-DIST_M = {"near": 15.0, "mid": 44.0, "far": 90.0}
+# Borders between the bins and the value that stands for each bin
+SPEED_BORDERS_MS = (6.0, 20.0)
+SPEED_MS = {"slow": 3.0, "medium": 10.0, "fast": 25.0}
+GAP_BORDERS_S = (1.5, 3.0, 6.0)  # short | medium | long | none (nobody close)
+GAP_S = {"short": 0.75, "medium": 2.25, "long": 4.5}
 
-# Practice each fact is assumed to have had before the session ("driving school").
-# With d = 0.5 this gives a start activation of ln(10 / 0.5) - 0.5 * ln(1000) = -0.46:
-# facts are slow to retrieve but stay above the retrieval threshold (-2) even if
-# they are never used during a session.
+REACTION_S = 1.0
+OWN_BRAKING_MS2 = 3.0  # comfortable braking of the own car
+LEAD_BRAKING_MS2 = 5.0  # hard braking of the car ahead
+ACCELERATION_MS2 = 3.0
+CONFLICT_ZONE_M = 9.0  # lane width (4 m) plus the length of a car (5 m)
+LANE_CHANGE_S = 1.0  # extra time to move over
+
+# ACT-R only: how well the facts are known before the first trial ("driving course")
 PRIOR_FACT_USES = 10
 PRIOR_FACT_AGE_S = 1000.0
 
 
-def stopping_distance(speed: str, surface: str) -> float:
-    """Reaction distance plus braking distance, in metres."""
+def speed_bin(speed_ms: float) -> str:
+    slow, medium = SPEED_BORDERS_MS
+    return "slow" if speed_ms < slow else "medium" if speed_ms < medium else "fast"
+
+
+def gap_bin(gap_s: float) -> str:
+    short, medium, long = GAP_BORDERS_S
+    if gap_s < short:
+        return "short"
+    return "medium" if gap_s < medium else "long" if gap_s < long else "none"
+
+
+def needed_gap(relation: str, speed: str) -> float:
+    """Smallest safe gap in seconds."""
     v = SPEED_MS[speed]
-    return v * REACTION_TIME_S + v**2 / (2 * DECEL_MS2[surface])
+    # The car ahead may brake harder than I do, so faster driving needs a larger gap.
+    follow = REACTION_S + v / 2 * (1 / OWN_BRAKING_MS2 - 1 / LEAD_BRAKING_MS2)
+    if relation == "follow":
+        return follow
+    if relation == "change":
+        return follow + LANE_CHANGE_S
+    if relation == "cross":
+        # Time until my car has left the conflict zone, accelerating from v
+        a = ACCELERATION_MS2
+        return REACTION_S + ((v**2 + 2 * a * CONFLICT_ZONE_M) ** 0.5 - v) / a
+    raise ValueError(relation)
 
 
-def stop_fact(speed: str, surface: str, distance: str) -> str:
-    """Can the car stop comfortably before the line?"""
-    return "safe" if stopping_distance(speed, surface) <= DIST_M[distance] else "unsafe"
+def gap_facts() -> dict[tuple[str, str, str], str]:
+    """(relation, gap, speed) -> safe or unsafe. 27 facts."""
+    return {
+        (relation, gap, speed): "safe" if seconds >= needed_gap(relation, speed) else "unsafe"
+        for relation in ("follow", "cross", "change")
+        for gap, seconds in GAP_S.items()
+        for speed in SPEED_MS
+    }
 
 
-def clear_fact(distance: str, speed: str) -> str:
-    """Can the car reach the line at constant speed before the light turns red?"""
-    return "safe" if SPEED_MS[speed] * YELLOW_S >= DIST_M[distance] else "unsafe"
+FACTS = gap_facts()
 
 
-def stop_facts() -> dict[tuple[str, str, str], str]:
-    """All 18 stopping facts, keyed by (speed, surface, distance)."""
-    return {(v, s, d): stop_fact(v, s, d) for v in SPEEDS for s in SURFACES for d in DISTANCES}
+def solve(cues: dict[str, str]) -> tuple[str, int]:
+    """The correct decision and the number of facts needed to reach it."""
+    ahead, side, speed = cues["ahead"], cues["side"], cues["speed"]
+    if cues["stream"] == "lane":
+        if ahead == "none":
+            return "go", 0
+        if FACTS["follow", ahead, speed] == "safe":
+            return "go", 1
+        if side == "none":
+            return "change", 1
+        return ("change" if FACTS["change", side, speed] == "safe" else "wait"), 2
+
+    facts = 0
+    if side != "none":
+        facts += 1
+        if FACTS["cross", side, speed] == "unsafe":
+            return "wait", facts
+    if ahead != "none":
+        facts += 1
+        if FACTS["follow", ahead, speed] == "unsafe":
+            return "wait", facts
+    return "go", facts
 
 
-def clear_facts() -> dict[tuple[str, str], str]:
-    """All 9 clearing facts, keyed by (distance, speed)."""
-    return {(d, v): clear_fact(d, v) for d in DISTANCES for v in SPEEDS}
+def reference_decision(cues: dict[str, str]) -> str:
+    return solve(cues)[0]
 
 
-def is_dilemma(config: dict[str, str]) -> bool:
-    """True when neither stopping nor clearing is safe."""
-    return (
-        stop_fact(config["speed"], config["surface"], config["distance"]) == "unsafe"
-        and clear_fact(config["distance"], config["speed"]) == "unsafe"
-    )
+def facts_needed(cues: dict[str, str]) -> int:
+    """0: the situation is clear at once. 1 or 2: it has to be thought through."""
+    return solve(cues)[1]
 
 
-def needs_deliberation(config: dict[str, str]) -> bool:
-    """True when the cues conflict, i.e. no single cue settles the action."""
-    return config["light"] == "yellow" and config["pedestrian"] == "none"
+def situation(cues: dict[str, str]) -> str:
+    """The situation without the cues that cannot matter for the decision.
 
-
-def reference_action(config: dict[str, str]) -> str:
-    """The action that both models are scored against."""
-    if config["pedestrian"] == "crossing":
-        return "yield"
-    if config["light"] == "red":
-        return "stop"
-    if config["light"] == "green":
-        return "go"
-    if config["light"] == "yellow":
-        if stop_fact(config["speed"], config["surface"], config["distance"]) == "safe":
-            return "stop"
-        if clear_fact(config["distance"], config["speed"]) == "safe":
-            return "go"
-        return "go" if config["follower"] == "close" else "stop"
-    return "stop"  # unknown light: safe default
+    Example: on the highway, the neighbouring lane is irrelevant while the gap ahead is safe.
+    """
+    speed, ahead, side = cues["speed"], cues["ahead"], cues["side"]
+    if cues["stream"] == "lane":
+        if ahead == "none":
+            return "lane: free"
+        text = f"lane: ahead {ahead}, {speed}"
+        return text if FACTS["follow", ahead, speed] == "safe" else f"{text}, side {side}"
+    if side == "none" and ahead == "none":
+        return "crossing: free"
+    if side != "none" and FACTS["cross", side, speed] == "unsafe":
+        return f"crossing: side {side}, {speed}"
+    return f"crossing: side {side}, ahead {ahead}, {speed}"

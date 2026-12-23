@@ -85,9 +85,13 @@
                          "null")
                collect (- end start))))
 
-(defun feedback (reward pause)
+(defun feedback (reward)
   (when *learning* (trigger-reward reward))
-  (run-full-time pause)
+  (reply "true"))
+
+(defun rest-for (seconds)
+  "Let model time pass, so that unused facts are forgotten."
+  (run-full-time seconds)
   (reply "true"))
 
 (defun rule-text (name)

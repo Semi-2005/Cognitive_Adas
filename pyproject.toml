@@ -1,9 +1,9 @@
 [project]
 name = "driver-models"
-version = "0.1.0"
-description = "Soar and ACT-R models of a driver's amber-light decision"
+version = "0.2.0"
+description = "Soar and ACT-R models of a driver who judges gaps in traffic"
 requires-python = ">=3.10"
-dependencies = ["pandas", "matplotlib"]
+dependencies = ["highway-env==1.12.2", "pandas", "matplotlib"]
 
 [project.optional-dependencies]
 dev = ["pytest", "ruff"]
@@ -13,7 +13,11 @@ testpaths = ["tests"]
 
 [tool.ruff]
 line-length = 100
-extend-exclude = ["third_party"]
+# Files of the Soar side keep their own style
+extend-exclude = [
+    "third_party", "agents/base.py", "agents/soar", "env/adapter.py", "env/scenarios.py",
+    "main.py", "run_soar.py", "test_soar_kurulum.py",
+]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]

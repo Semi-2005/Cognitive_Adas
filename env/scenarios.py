@@ -1,64 +1,132 @@
-"""The 216 configurations, the train/transfer split and the seeded trial order."""
+"""Test senaryoları (Proje Planı, Tablo 3).
 
+  highway  : Genel otoyol sürüşü, yoğun trafik (S2 araç takibi + S3 şerit değiştirme).
+  obstacle : S1 ani engel. Bölümün ortasında ego aracın önüne, aynı şeride duran bir
+             engel bırakılır. Boş şerit varsa kaçmalı, yoksa fren yapmalı.
+  intersection : Işıksız kavşakta sola dönüş; kesişen trafikte boşluk bulma.
+  roundabout   : Dönel kavşağa giriş ve karşıdan çıkış; halkadaki trafikte boşluk bulma.
+
+Modellerin karşılaştırıldığı üç senaryo: highway, intersection, roundabout (env/runner.py).
+
+Hız denemeleri için `target_speed` ego aracın hedef hızıdır (m/s). Ego bölüme bu
+hızla başlar ve Soar kuralları da bu hızı korumaya çalışır.
+"""
 from __future__ import annotations
 
-import random
-from collections.abc import Iterator
-from itertools import product
+import warnings
 
-from env.knowledge import FEATURES
+import gymnasium as gym
+import highway_env  # noqa: F401  (ortamları gym'e kaydeder)
+import numpy as np
+from highway_env.vehicle.objects import Obstacle
 
-Config = dict[str, str]
+POLICY_FREQ = 5  # Hz: ajan saniyede 5 karar verir (her karar 0.2 s)
+
+BASE_CONFIG = {
+    "observation": {"type": "Kinematics", "vehicles_count": 5,
+                    "features": ["presence", "x", "y", "vx", "vy"],
+                    "normalize": False, "absolute": False},
+    "action": {"type": "DiscreteMetaAction",
+               # FASTER/SLOWER 5 m/s'lik adımlarla bu hızlar arasında geçiş yapar.
+               # 0 dahil, böylece acil durumda tam durabilir.
+               "target_speeds": list(range(0, 45, 5))},
+    "lanes_count": 3,
+    "vehicles_count": 30,
+    "vehicles_density": 1.0,
+    "duration": 40,              # saniye
+    "policy_frequency": POLICY_FREQ,
+    "simulation_frequency": 15,
+    "collision_reward": -1,
+    "screen_width": 900,
+    "screen_height": 200,
+    "scaling": 5.0,
+    "show_trajectories": False,
+}
+
+# Kavşak ortamlarının kendi yolu ve trafiği var; yalnızca karar sıklığı ve süre ayarlanır.
+JUNCTION_CONFIG = {
+    "policy_frequency": POLICY_FREQ,
+    "simulation_frequency": 15,
+    "duration": 40,              # saniye, otoyolla aynı
+}
+
+SCENARIOS = {
+    "highway": {},
+    "obstacle": {"vehicles_count": 20},
+    # Araç üretme olasılığı her adımda uygulanır; 5 Hz'de varsayılan trafik için 0.6 / 5.
+    "intersection": {"spawn_probability": 0.6 / POLICY_FREQ,
+                     "action": {"type": "DiscreteMetaAction", "lateral": False,
+                                "target_speeds": [0, 4.5, 9]}},
+    "roundabout": {"action": {"type": "DiscreteMetaAction", "lateral": False,
+                              "target_speeds": [0, 4, 8]}},
+}
+
+# Kavşaklarda v0: yeni sürümlerde (intersection-v2, roundabout-v1) bazı araçlar geri geri
+# gidiyor ve yapay kazalara yol açıyor (highway-env 1.12.2 ile denendi).
+ENV_IDS = {
+    "highway": "highway-v0",
+    "obstacle": "highway-v0",
+    "intersection": "intersection-v0",
+    "roundabout": "roundabout-v0",
+}
+JUNCTIONS = ("intersection", "roundabout")
 
 
-def all_configs() -> list[Config]:
-    return [dict(zip(FEATURES, values, strict=True)) for values in product(*FEATURES.values())]
+# Trafik yoğunluğu: yolda kaç araç var (diğer araçlar ~20-25 m/s ile gider)
+TRAFFIC = {"light": 10, "normal": 30, "dense": 50}
 
 
-def train_configs() -> list[Config]:
-    return [c for c in all_configs() if c["surface"] == "dry"]
+def make_env(scenario: str = "highway", render: bool = False, traffic: str | None = None,
+             duration: float | None = None, render_mode: str = "human"):
+    cfg = dict(JUNCTION_CONFIG if scenario in JUNCTIONS else BASE_CONFIG)
+    cfg.update(SCENARIOS[scenario])
+    if duration:
+        cfg["duration"] = duration
+    if traffic:
+        cfg["vehicles_count"] = TRAFFIC[traffic]
+    with warnings.catch_warnings():
+        warnings.filterwarnings("ignore", message=".*is out of date.*")
+        env = gym.make(ENV_IDS[scenario], render_mode=render_mode if render else None, config=cfg)
+    return env
 
 
-def test_configs() -> list[Config]:
-    return [c for c in all_configs() if c["surface"] == "wet"]
+def reset_env(env, seed: int, start_speed: float):
+    """Ortamı sıfırlar ve ego aracı verilen başlangıç hızıyla başlatır.
 
-
-test_configs.__test__ = False  # not a pytest test
-
-
-def _deck(configs: list[Config], rng: random.Random) -> Iterator[Config]:
-    """Deal configurations from a deck that is reshuffled only when empty.
-
-    This keeps the number of encounters per configuration balanced within a run.
+    Başlangıç hızı hedef hızdan farklıysa Soar kuralları (K6/K8) hızı hedefe getirir.
     """
-    while True:
-        yield from rng.sample(configs, len(configs))
+    obs, info = env.reset(seed=seed)
+    ego = env.unwrapped.vehicle
+    ego.speed = float(start_speed)
+    ego.speed_index = ego.speed_to_index(start_speed)
+    ego.target_speed = ego.index_to_speed(ego.speed_index)
+    return obs, info
 
 
-def _blocks(
-    configs: list[Config], rng: random.Random, n_blocks: int, trials: int, yellow_share: float
-) -> list[list[Config]]:
-    yellow = _deck([c for c in configs if c["light"] == "yellow"], rng)
-    other = _deck([c for c in configs if c["light"] != "yellow"], rng)
-    n_yellow = round(trials * yellow_share)
-    blocks = []
-    for _ in range(n_blocks):
-        block = [next(yellow) for _ in range(n_yellow)]
-        block += [next(other) for _ in range(trials - n_yellow)]
-        rng.shuffle(block)
-        blocks.append([dict(c) for c in block])
-    return blocks
+class ObstacleInjector:
+    """S1: Belirli bir anda ego aracın önüne duran bir engel koyar."""
 
+    def __init__(self, seed: int, distance_range=(45.0, 60.0), time_range=(4.0, 8.0)):
+        rng = np.random.default_rng(seed)
+        self.distance = float(rng.uniform(*distance_range))
+        self.t_spawn = float(rng.uniform(*time_range))
+        self.spawned = False
+        self.t_seen: float | None = None   # engelin ortaya çıktığı an (tepki süresi için)
+        self.obstacle = None
 
-def make_blocks(
-    seed: int, n_blocks: int = 10, trials_per_block: int = 40, yellow_share: float = 0.5
-) -> list[list[Config]]:
-    """Practice blocks on dry road. The same seed always gives the same order."""
-    rng = random.Random(f"train-{seed}")
-    return _blocks(train_configs(), rng, n_blocks, trials_per_block, yellow_share)
-
-
-def make_transfer_block(seed: int, trials: int = 40, yellow_share: float = 0.5) -> list[Config]:
-    """One block on wet road, which never occurs during practice."""
-    rng = random.Random(f"transfer-{seed}")
-    return _blocks(test_configs(), rng, 1, trials, yellow_share)[0]
+    def maybe_spawn(self, env, t: float) -> bool:
+        if self.spawned or t < self.t_spawn:
+            return False
+        road = env.unwrapped.road
+        ego = env.unwrapped.vehicle
+        lane = road.network.get_lane(ego.lane_index)
+        s, _ = lane.local_coordinates(ego.position)
+        pos = lane.position(s + self.distance, 0)
+        # Engelin üstüne/çok yakınına düşen araçları kaldır (fiziksel olarak imkânsız durum olmasın)
+        road.vehicles = [v for v in road.vehicles
+                         if v is ego or np.linalg.norm(v.position - pos) > 12]
+        self.obstacle = Obstacle(road, pos, heading=lane.heading_at(s + self.distance))
+        road.objects.append(self.obstacle)
+        self.spawned = True
+        self.t_seen = t
+        return True

@@ -1,17 +1,20 @@
-;;; ACT-R model of a driver's decision at a signalised intersection.
+;;; ACT-R model of a driver who judges gaps in traffic.
 ;;;
 ;;; Buffers
-;;;   imaginal   the current situation (six symbolic cues)
-;;;   goal       control state and the result of the first evaluation
-;;;   retrieval  a fact about stopping or clearing
-;;;   manual     the response key: g = go, s = stop, y = yield
+;;;   imaginal   the current situation (four symbolic cues)
+;;;   goal       control state: which gap is being judged
+;;;   retrieval  a fact: is a gap of this size safe at this speed?
+;;;   manual     the response key: g = go, w = wait, c = change lane
 ;;;
-;;; Unambiguous cues are answered by one production. At a yellow light the cues
-;;; conflict, so the model deliberates: it retrieves whether it can stop, then
-;;; whether it can clear the intersection, and then decides. With practice,
-;;; production compilation replaces the retrievals by situation-specific rules.
+;;; If nobody is close, one production answers. Otherwise the model deliberates: it
+;;; retrieves a fact about the first gap and, if needed, a fact about the second one.
+;;; With practice, production compilation builds the facts into situation-specific rules.
 ;;;
-;;; The file can also be loaded by hand in the ACT-R GUI, using the defaults below.
+;;; "Nobody close" is an empty slot (nil), so that a variable such as =gap only matches a
+;;; real gap. The rules avoid negated tests: ACT-R does not compile rules that have them.
+;;;
+;;; The same rules serve the intersection and the roundabout (stream = crossing). The
+;;; highway has its own rules (stream = lane) but shares the facts about following.
 
 (clear-all)
 
@@ -35,15 +38,13 @@
                  :alpha 0.2))
   (when *extra-parameters* (sgp-fct *extra-parameters*))
 
-  (chunk-type driving-task state stop-eval)
-  (chunk-type situation light distance speed surface follower pedestrian)
-  (chunk-type stop-fact relation speed surface distance result)
-  (chunk-type clear-fact relation distance speed result)
+  (chunk-type driving-task state)
+  (chunk-type situation stream ahead side speed)
+  (chunk-type gap-fact relation gap speed result)
 
-  ;; green, yellow, red, low and high are already defined by ACT-R itself.
-  (define-chunks start checking-stop checking-clear done
-                 can-stop can-clear safe unsafe
-                 unknown near mid far dry wet none close crossing)
+  (define-chunks start judging-lane judging-side-lane judging-crossing judging-ahead done
+                 lane crossing long medium short slow fast
+                 follow cross change safe unsafe)
 
   (load *facts-file*)
 
@@ -53,49 +54,16 @@
       (set-all-base-levels *prior-uses* (- *prior-age*))
     (set-all-base-levels (- (log (/ *prior-uses* 0.5)) (* 0.5 (log *prior-age*)))))
 
-  ;;; Unambiguous situations: one step, no retrieval
+  ;;; Nobody close: one step, no retrieval
 
-  (p pedestrian-yield
+  (p open-lane
      =goal>
        isa        driving-task
        state      start
      =imaginal>
        isa        situation
-       pedestrian crossing
-     ?manual>
-       state      free
-   ==>
-     =goal>
-       state      done
-     +manual>
-       cmd        press-key
-       key        "y")
-
-  (p red-stop
-     =goal>
-       isa        driving-task
-       state      start
-     =imaginal>
-       isa        situation
-       light      red
-       pedestrian none
-     ?manual>
-       state      free
-   ==>
-     =goal>
-       state      done
-     +manual>
-       cmd        press-key
-       key        "s")
-
-  (p green-go
-     =goal>
-       isa        driving-task
-       state      start
-     =imaginal>
-       isa        situation
-       light      green
-       pedestrian none
+       stream     lane
+       ahead      nil
      ?manual>
        state      free
    ==>
@@ -105,14 +73,15 @@
        cmd        press-key
        key        "g")
 
-  (p unknown-light-stop
+  (p open-crossing
      =goal>
        isa        driving-task
        state      start
      =imaginal>
        isa        situation
-       light      unknown
-       pedestrian none
+       stream     crossing
+       ahead      nil
+       side       nil
      ?manual>
        state      free
    ==>
@@ -120,84 +89,38 @@
        state      done
      +manual>
        cmd        press-key
-       key        "s")
+       key        "g")
 
-  ;;; Yellow light: evaluate stopping, then clearing, then decide
+  ;;; Highway: judge the gap ahead, then the gap in the neighbouring lane
 
-  (p yellow-retrieve-stop
+  (p judge-lane
      =goal>
        isa        driving-task
        state      start
      =imaginal>
        isa        situation
-       light      yellow
-       pedestrian none
+       stream     lane
+       ahead      =gap
        speed      =speed
-       surface    =surface
-       distance   =distance
      ?retrieval>
        state      free
    ==>
      =imaginal>
      =goal>
-       state      checking-stop
+       state      judging-lane
      +retrieval>
-       isa        stop-fact
-       relation   can-stop
-       speed      =speed
-       surface    =surface
-       distance   =distance)
-
-  (p harvest-stop-request-go
-     =goal>
-       isa        driving-task
-       state      checking-stop
-     =imaginal>
-       isa        situation
-       speed      =speed
-       distance   =distance
-     =retrieval>
-       isa        stop-fact
-       relation   can-stop
-       result     =result
-     ?retrieval>
-       state      free
-   ==>
-     =imaginal>
-     =goal>
-       state      checking-clear
-       stop-eval  =result
-     +retrieval>
-       isa        clear-fact
-       relation   can-clear
-       distance   =distance
+       isa        gap-fact
+       relation   follow
+       gap        =gap
        speed      =speed)
 
-  (p decide-stop
+  (p lane-safe-go
      =goal>
        isa        driving-task
-       state      checking-clear
-       stop-eval  safe
+       state      judging-lane
      =retrieval>
-       isa        clear-fact
-       relation   can-clear
-     ?manual>
-       state      free
-   ==>
-     =goal>
-       state      done
-     +manual>
-       cmd        press-key
-       key        "s")
-
-  (p decide-go
-     =goal>
-       isa        driving-task
-       state      checking-clear
-       stop-eval  unsafe
-     =retrieval>
-       isa        clear-fact
-       relation   can-clear
+       isa        gap-fact
+       relation   follow
        result     safe
      ?manual>
        state      free
@@ -208,20 +131,135 @@
        cmd        press-key
        key        "g")
 
-  ;; Dilemma zone: neither option is safe, so the following car decides.
-
-  (p decide-dilemma-go
+  (p side-lane-free-change
      =goal>
        isa        driving-task
-       state      checking-clear
-       stop-eval  unsafe
-     =retrieval>
-       isa        clear-fact
-       relation   can-clear
-       result     unsafe
+       state      judging-lane
      =imaginal>
        isa        situation
-       follower   close
+       side       nil
+     =retrieval>
+       isa        gap-fact
+       relation   follow
+       result     unsafe
+     ?manual>
+       state      free
+   ==>
+     =goal>
+       state      done
+     +manual>
+       cmd        press-key
+       key        "c")
+
+  (p judge-side-lane
+     =goal>
+       isa        driving-task
+       state      judging-lane
+     =imaginal>
+       isa        situation
+       side       =gap
+       speed      =speed
+     =retrieval>
+       isa        gap-fact
+       relation   follow
+       result     unsafe
+     ?retrieval>
+       state      free
+   ==>
+     =imaginal>
+     =goal>
+       state      judging-side-lane
+     +retrieval>
+       isa        gap-fact
+       relation   change
+       gap        =gap
+       speed      =speed)
+
+  (p side-lane-safe-change
+     =goal>
+       isa        driving-task
+       state      judging-side-lane
+     =retrieval>
+       isa        gap-fact
+       relation   change
+       result     safe
+     ?manual>
+       state      free
+   ==>
+     =goal>
+       state      done
+     +manual>
+       cmd        press-key
+       key        "c")
+
+  (p side-lane-unsafe-wait
+     =goal>
+       isa        driving-task
+       state      judging-side-lane
+     =retrieval>
+       isa        gap-fact
+       relation   change
+       result     unsafe
+     ?manual>
+       state      free
+   ==>
+     =goal>
+       state      done
+     +manual>
+       cmd        press-key
+       key        "w")
+
+  ;;; Intersection and roundabout: judge the crossing traffic, then the gap ahead
+
+  (p judge-crossing
+     =goal>
+       isa        driving-task
+       state      start
+     =imaginal>
+       isa        situation
+       stream     crossing
+       side       =gap
+       speed      =speed
+     ?retrieval>
+       state      free
+   ==>
+     =imaginal>
+     =goal>
+       state      judging-crossing
+     +retrieval>
+       isa        gap-fact
+       relation   cross
+       gap        =gap
+       speed      =speed)
+
+  (p crossing-unsafe-wait
+     =goal>
+       isa        driving-task
+       state      judging-crossing
+     =retrieval>
+       isa        gap-fact
+       relation   cross
+       result     unsafe
+     ?manual>
+       state      free
+   ==>
+     =goal>
+       state      done
+     +manual>
+       cmd        press-key
+       key        "w")
+
+  (p crossing-safe-go
+     =goal>
+       isa        driving-task
+       state      judging-crossing
+     =imaginal>
+       isa        situation
+       ahead      nil
+     =retrieval>
+       isa        gap-fact
+       relation   cross
+       result     safe
      ?manual>
        state      free
    ==>
@@ -231,18 +269,60 @@
        cmd        press-key
        key        "g")
 
-  (p decide-dilemma-stop
+  (p crossing-safe-judge-ahead
      =goal>
        isa        driving-task
-       state      checking-clear
-       stop-eval  unsafe
-     =retrieval>
-       isa        clear-fact
-       relation   can-clear
-       result     unsafe
+       state      judging-crossing
      =imaginal>
        isa        situation
-       follower   none
+       ahead      =gap
+       speed      =speed
+     =retrieval>
+       isa        gap-fact
+       relation   cross
+       result     safe
+     ?retrieval>
+       state      free
+   ==>
+     =imaginal>
+     =goal>
+       state      judging-ahead
+     +retrieval>
+       isa        gap-fact
+       relation   follow
+       gap        =gap
+       speed      =speed)
+
+  (p judge-ahead
+     =goal>
+       isa        driving-task
+       state      start
+     =imaginal>
+       isa        situation
+       stream     crossing
+       side       nil
+       ahead      =gap
+       speed      =speed
+     ?retrieval>
+       state      free
+   ==>
+     =imaginal>
+     =goal>
+       state      judging-ahead
+     +retrieval>
+       isa        gap-fact
+       relation   follow
+       gap        =gap
+       speed      =speed)
+
+  (p ahead-safe-go
+     =goal>
+       isa        driving-task
+       state      judging-ahead
+     =retrieval>
+       isa        gap-fact
+       relation   follow
+       result     safe
      ?manual>
        state      free
    ==>
@@ -250,14 +330,32 @@
        state      done
      +manual>
        cmd        press-key
-       key        "s")
+       key        "g")
 
-  ;;; A fact could not be recalled: stop, the safe default
-
-  (p stop-fact-forgotten
+  (p ahead-unsafe-wait
      =goal>
        isa        driving-task
-       state      checking-stop
+       state      judging-ahead
+     =retrieval>
+       isa        gap-fact
+       relation   follow
+       result     unsafe
+     ?manual>
+       state      free
+   ==>
+     =goal>
+       state      done
+     +manual>
+       cmd        press-key
+       key        "w")
+
+  ;;; A fact could not be recalled: wait, the safe default
+
+  (p fact-forgotten-wait
+     =goal>
+       isa        driving-task
+     - state      start
+     - state      done
      ?retrieval>
        buffer     failure
      ?manual>
@@ -267,19 +365,4 @@
        state      done
      +manual>
        cmd        press-key
-       key        "s")
-
-  (p clear-fact-forgotten
-     =goal>
-       isa        driving-task
-       state      checking-clear
-     ?retrieval>
-       buffer     failure
-     ?manual>
-       state      free
-   ==>
-     =goal>
-       state      done
-     +manual>
-       cmd        press-key
-       key        "s"))
+       key        "w"))
